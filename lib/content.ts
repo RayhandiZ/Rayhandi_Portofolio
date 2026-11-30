@@ -32,7 +32,7 @@ export interface Content {
     openMenu: string;
     closeMenu: string;
     languageLabel: string;
-    /** Name of the light mode switch (components/theme-switch.tsx). */
+    /** Name of the dark mode switch (components/theme-switch.tsx). */
     themeLabel: string;
   };
   hero: {
@@ -149,7 +149,7 @@ export const CONTENT: Record<Lang, Content> = {
       openMenu: "Buka menu",
       closeMenu: "Tutup menu",
       languageLabel: "Bahasa",
-      themeLabel: "Mode terang",
+      themeLabel: "Mode gelap",
     },
     hero: {
       eyebrow: "Hai, saya",
@@ -299,7 +299,7 @@ export const CONTENT: Record<Lang, Content> = {
       openMenu: "Open menu",
       closeMenu: "Close menu",
       languageLabel: "Language",
-      themeLabel: "Light mode",
+      themeLabel: "Dark mode",
     },
     hero: {
       eyebrow: "Hi, I’m",

@@ -1,4 +1,4 @@
-/** Colour theme on <html data-theme>: the deep-sea page by default, or the daylight one the visitor switches
+/** Colour theme on <html data-theme>: the daylight page by default, or the deep-sea one the visitor switches
     to. The boot script in components/root-document.tsx puts a saved choice back before the first paint. */
 export type Theme = "dark" | "light";
 
@@ -8,7 +8,7 @@ export const THEME_STORAGE_KEY = "rz-theme";
 const THEME_COLOR: Record<Theme, string> = { dark: "#051221", light: "#f3f7fb" };
 
 export function readTheme(): Theme {
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 export function subscribeTheme(notify: () => void) {
@@ -30,7 +30,7 @@ function savedTheme(): Theme | null {
 }
 
 /** The boot script has already applied a saved choice; React's development remount can reset <html> to the
-    server's "dark", so the switch puts it back when it mounts. In production this changes nothing. */
+    server's "light", so the switch puts it back when it mounts. In production this changes nothing. */
 export function restoreTheme() {
   const saved = savedTheme();
   if (saved && readTheme() !== saved) document.documentElement.dataset.theme = saved;

@@ -63,8 +63,10 @@
   interpolate-size: allow-keywords;
   color-scheme: dark;
 }
-/* Light mode (components/theme-switch.tsx): the same sea by daylight. Pale blue-white page, navy type, and the
-   blues deepened until they read on white. The rules that tokens cannot carry are under "Light mode" at the end. */
+/* Light mode, the theme the site opens with (dark mode is the switch in components/theme-switch.tsx): the same
+   sea by daylight. Pale blue-white page, navy type, and the blues deepened until they read on white. The tokens
+   above are the deep-sea theme, which <html data-theme="dark"> keeps; the rules that tokens cannot carry are
+   under "Light mode" at the end. */
 :root[data-theme="light"] {
   --bg: #f3f7fb;
   --bg-alt: #e9f0f7;
@@ -582,7 +584,7 @@ html:not(.nav-enhanced) .nav-track {
 .lang-link[aria-current] {
   background: var(--glass-select);
 }
-/* The light mode and language switches, side by side at the end of the capsule, above the phone overlay. The
+/* The dark mode and language switches, side by side at the end of the capsule, above the phone overlay. The
    right margin matches the space the 28px switches leave above and below them in the capsule. */
 .nav-tools {
   position: relative;
@@ -593,7 +595,7 @@ html:not(.nav-enhanced) .nav-track {
   flex-shrink: 0;
   margin-right: 10px;
 }
-/* Light mode and language switches (components/theme-switch.tsx, components/language-switch.tsx): the library's
+/* Dark mode and language switches (components/theme-switch.tsx, components/language-switch.tsx): the library's
    GlassSwitch. The library writes --lg-knob-x (the knob's centre) and --lg-lift (0 at rest, 1 while the knob is
    held up as a lens) on the button, so a label on ::after rides the knob and fades while the lens is up. The
    knob is always white, so the labels keep fixed colours. */
@@ -609,16 +611,16 @@ html:not(.nav-enhanced) .nav-track {
 }
 /* Before the switch's script places the knob, an "on" switch shows it on the right. The script's inline styles
    take over once it runs. The language is known to the server; a saved theme is only known to <html>. */
-:is([data-theme="light"] .theme-switch, .lang-toggle[aria-checked="true"]) {
+:is([data-theme="dark"] .theme-switch, .lang-toggle[aria-checked="true"]) {
   --lg-knob-x: 43px;
 }
-:is([data-theme="light"] .theme-switch, .lang-toggle[aria-checked="true"]) .lg-switch__thumb {
+:is([data-theme="dark"] .theme-switch, .lang-toggle[aria-checked="true"]) .lg-switch__thumb {
   transform: translate(22px, -50%) scale(0.655);
 }
 html:not(.nav-enhanced) :is(.theme-switch, .lang-toggle) {
   display: none;
 }
-/* Light mode: filled with the sea when on, a moon on the knob over the deep-sea page and a sun by daylight. */
+/* Dark mode: filled with the sea when on. The knob carries a sun by daylight and a moon over the deep-sea page. */
 .lg-switch.theme-switch {
   --lg-switch-on: var(--sea);
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'/%3E%3C/svg%3E");
@@ -634,7 +636,7 @@ html:not(.nav-enhanced) :is(.theme-switch, .lang-toggle) {
 [data-theme="light"] .theme-switch::after {
   background: #a86b1f;
 }
-[data-theme="light"] .theme-switch .lg-switch__fill {
+[data-theme="dark"] .theme-switch .lg-switch__fill {
   opacity: 1;
 }
 /* Language: the knob carries the page's language, ID on the left and EN on the right. Neither side is "on",

@@ -7,8 +7,8 @@ import { useHydrated, useTheme } from "@/lib/hooks";
 import type { Lang } from "@/lib/i18n";
 import { applyTheme, restoreTheme, syncThemeColor } from "@/lib/theme";
 
-/** Light mode, on or off: the library's GlassSwitch, its knob carrying a moon or a sun (app/globals.css).
-    Off is the deep-sea page the site opens with. */
+/** Dark mode, on or off: the library's GlassSwitch, its knob carrying a sun or a moon (app/globals.css).
+    Off is the daylight page the site opens with. */
 export function ThemeSwitch({ lang }: { lang: Lang }) {
   const theme = useTheme();
   const hydrated = useHydrated();
@@ -20,11 +20,11 @@ export function ThemeSwitch({ lang }: { lang: Lang }) {
   return (
     <GlassSwitch
       // The server cannot read a saved theme, so the switch hydrates as off. Mounting it afresh once hydrated
-      // shows it already on for a light page, instead of sliding across on every load.
+      // shows it already on for a dark page, instead of sliding across on every load.
       key={hydrated ? "live" : "hydrating"}
       className="theme-switch"
-      checked={theme === "light"}
-      onChange={(on) => applyTheme(on ? "light" : "dark")}
+      checked={theme === "dark"}
+      onChange={(on) => applyTheme(on ? "dark" : "light")}
       aria-label={label}
       title={label}
     />

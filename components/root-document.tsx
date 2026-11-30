@@ -57,12 +57,12 @@ export function metadataFor(lang: Lang): Metadata {
 }
 
 export const VIEWPORT: Viewport = {
-  themeColor: "#051221",
-  colorScheme: "dark",
+  themeColor: "#f3f7fb",
+  colorScheme: "light",
 };
 
-/* Runs before first paint. A theme saved by the light mode switch (lib/theme.ts) replaces the server's "dark",
-   so a light page never flashes navy. `nav-enhanced` switches the header to its scripted form and `motion` hides what
+/* Runs before first paint. A theme saved by the dark mode switch (lib/theme.ts) replaces the server's "light",
+   so a dark page never flashes white. `nav-enhanced` switches the header to its scripted form and `motion` hides what
    the opening animates in. `has-intro` shows the intro (components/intro.tsx) on the first visit to a home
    page in this tab; `intro-go` starts its arrival once the serif face has loaded, or after 0.9 s without
    it. If the app has not started after six seconds (script blocked or failed), all of these are taken back
@@ -81,7 +81,7 @@ export function RootDocument({ lang, children }: { lang: Lang; children: ReactNo
   return (
     <html
       lang={lang}
-      data-theme="dark"
+      data-theme="light"
       className={`${jakarta.variable} ${cormorant.variable}`}
       suppressHydrationWarning
     >

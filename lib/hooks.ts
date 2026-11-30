@@ -25,9 +25,9 @@ export function useHydrated() {
   );
 }
 
-/** The colour theme on <html data-theme>; "dark" on the server and during hydration. */
+/** The colour theme on <html data-theme>; "light" on the server and during hydration. */
 export function useTheme(): Theme {
-  return useSyncExternalStore(subscribeTheme, readTheme, () => "dark");
+  return useSyncExternalStore(subscribeTheme, readTheme, () => "light");
 }
 
 /** The current year in the browser; `fallback` in the server-rendered HTML. */

@@ -137,7 +137,7 @@ export const EDUCATION = {
   school: "Universitas Multimedia Nusantara",
   degree: { id: "S1 Sistem Informasi", en: "Bachelor of Information Systems" } as Localized,
   period: { id: "Agu 2023 – Sekarang", en: "Aug 2023 – Present" } as Localized,
-  gpa: { id: "3,56 / 4,00", en: "3.56 / 4.00" } as Localized,
+  gpa: { id: "3,64 / 4,00", en: "3.64 / 4.00" } as Localized,
   focus: {
     id: "Big data analysis dan visualisasi data, semester 7",
     en: "Big data analysis and data visualisation, 7th semester",
