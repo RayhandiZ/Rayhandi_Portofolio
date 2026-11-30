@@ -5,6 +5,7 @@ import { SvgSprite } from "@/components/icons";
 import { CONTENT } from "@/lib/content";
 import { HOME_PATH, LANGS, type Lang } from "@/lib/i18n";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 // The glass and smooth-scroll stylesheets come first so the page's own rules can tune them.
 import "@zakisheriff/liquid-glass/styles.css";
 import "lenis/dist/lenis.css";
@@ -60,12 +61,13 @@ export const VIEWPORT: Viewport = {
   colorScheme: "dark",
 };
 
-/* Runs before first paint. `nav-enhanced` switches the header to its scripted form and `motion` hides what
+/* Runs before first paint. A theme saved by the light mode switch (lib/theme.ts) replaces the server's "dark",
+   so a light page never flashes navy. `nav-enhanced` switches the header to its scripted form and `motion` hides what
    the opening animates in. `has-intro` shows the intro (components/intro.tsx) on the first visit to a home
    page in this tab; `intro-go` starts its arrival once the serif face has loaded, or after 0.9 s without
    it. If the app has not started after six seconds (script blocked or failed), all of these are taken back
    so the page shows complete and still, as it does without JavaScript. */
-const bootScript = `(function(){var r=document.documentElement,w=window;r.classList.add("nav-enhanced");var m=w.matchMedia("(prefers-reduced-motion: no-preference)").matches;if(m)r.classList.add("motion");if(m&&${JSON.stringify(Object.values(HOME_PATH))}.indexOf(location.pathname)>-1)try{if(!sessionStorage.getItem("rz-intro")){sessionStorage.setItem("rz-intro","1");w.__intro=true;r.classList.add("has-intro")}}catch(e){}if(w.__intro){var t=performance.now(),go=function(){if(w.__introAt===undefined){w.__introAt=performance.now();r.classList.add("intro-go")}},wait=function(){if(performance.now()-t>900)return go();document.fonts.load(${JSON.stringify(`italic 500 1em ${cormorant.style.fontFamily}`)}).then(function(f){f.length?go():setTimeout(wait,40)},go)};document.fonts?wait():go()}setTimeout(function(){if(w.__appStarted)return;r.classList.remove("nav-enhanced","motion","has-intro","intro-go","intro-leave");w.__motionOff=true;w.__intro=false},6000)})()`;
+const bootScript = `(function(){var r=document.documentElement,w=window;try{var s=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(s==="light"||s==="dark")r.setAttribute("data-theme",s)}catch(e){}r.classList.add("nav-enhanced");var m=w.matchMedia("(prefers-reduced-motion: no-preference)").matches;if(m)r.classList.add("motion");if(m&&${JSON.stringify(Object.values(HOME_PATH))}.indexOf(location.pathname)>-1)try{if(!sessionStorage.getItem("rz-intro")){sessionStorage.setItem("rz-intro","1");w.__intro=true;r.classList.add("has-intro")}}catch(e){}if(w.__intro){var t=performance.now(),go=function(){if(w.__introAt===undefined){w.__introAt=performance.now();r.classList.add("intro-go")}},wait=function(){if(performance.now()-t>900)return go();document.fonts.load(${JSON.stringify(`italic 500 1em ${cormorant.style.fontFamily}`)}).then(function(f){f.length?go():setTimeout(wait,40)},go)};document.fonts?wait():go()}setTimeout(function(){if(w.__appStarted)return;r.classList.remove("nav-enhanced","motion","has-intro","intro-go","intro-leave");w.__motionOff=true;w.__intro=false},6000)})()`;
 
 /* Production only, as on omb.umn.ac.id: the right-click menu and the shortcuts for DevTools (F12,
    Ctrl+Shift+I/J/C, Cmd+Opt+I/J/C) and view source (Ctrl+U, Cmd+U) do nothing. It only deters a casual look:

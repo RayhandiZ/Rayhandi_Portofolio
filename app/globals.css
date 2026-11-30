@@ -23,6 +23,20 @@
     var(--sea) 100%
   );
   --glass-select: rgba(255, 255, 255, 0.13);
+  /* Secondary text (tags, chips, bullet points) and the case studies' reading text. */
+  --text-soft: #b9cde0;
+  --prose: #c3d3e2;
+  /* The page colour as RGB channels, for the fades that seat things in it: rgb(var(--dusk) / alpha). */
+  --dusk: 5 18 33;
+  /* Header capsule: its type, the halo that keeps the type legible over the page, its glass, and its outline. */
+  --nav-fg: #fff;
+  --nav-halo:
+    0 0 2px rgb(var(--dusk) / 0.45),
+    0 1px 10px rgb(var(--dusk) / 0.75);
+  --nav-fill: rgba(8, 24, 41, 0.45);
+  --nav-edge: rgba(255, 255, 255, 0.24);
+  /* The hero's constellation (lib/motion.ts), as RGB channels. */
+  --particle: 140 207 255;
   --serif: var(--font-cormorant), Georgia, serif;
   --sans: var(--font-jakarta), "Segoe UI", sans-serif;
   /* Liquid glass is @zakisheriff/liquid-glass; its stylesheet loads before this one. These tokens tune it to
@@ -48,6 +62,42 @@
   --morph-from: var(--text);
   interpolate-size: allow-keywords;
   color-scheme: dark;
+}
+/* Light mode (components/theme-switch.tsx): the same sea by daylight. Pale blue-white page, navy type, and the
+   blues deepened until they read on white. The rules that tokens cannot carry are under "Light mode" at the end. */
+:root[data-theme="light"] {
+  --bg: #f3f7fb;
+  --bg-alt: #e9f0f7;
+  --surface: #ffffff;
+  --surface-2: #e4edf6;
+  --line: rgba(16, 55, 92, 0.12);
+  --line-strong: rgba(16, 55, 92, 0.26);
+  --text: #19304a;
+  --white: #071a2e;
+  --muted: #465b70;
+  --text-soft: #2c445e;
+  --prose: #2a4058;
+  --ink: #f6fbff;
+  --sea: #2f8ad6;
+  --sea-light: #1667ad;
+  --sea-foam: #0e4a85;
+  --sea-soft: rgba(22, 103, 173, 0.08);
+  /* Deep to bright, so white type on a filled button stays above 4.5:1 across the whole gradient. */
+  --grad-sea: linear-gradient(120deg, #0d4a86 0%, #1667ad 50%, #1a72bf 100%);
+  --glass-select: rgba(7, 26, 46, 0.07);
+  --dusk: 243 247 251;
+  --nav-fg: var(--white);
+  --nav-fill: rgba(255, 255, 255, 0.55);
+  --nav-edge: rgba(7, 26, 46, 0.18);
+  --particle: 22 103 173;
+  --lg-fill: rgba(255, 255, 255, 0.5);
+  --lg-fill-pressed: rgba(210, 226, 241, 0.72);
+  --lg-brightness: 1.02;
+  --lg-shadow:
+    0 8px 28px rgba(16, 45, 80, 0.12),
+    0 1px 3px rgba(16, 45, 80, 0.1);
+  --shadow: 0 20px 60px rgba(16, 45, 80, 0.14);
+  color-scheme: light;
 }
 * {
   box-sizing: border-box;
@@ -304,7 +354,7 @@ h2 em,
   touch-action: pan-y pinch-zoom;
 }
 
-/* Touch screens: a held lens (ID | EN, the project filter) shows the real labels beneath it rather than
+/* Touch screens: a held lens (the project filter) shows the real labels beneath it rather than
    the library's refracted copy of them. The library masks the labels out under the lens and relies on
    the copy to put them back; where a mobile browser draws that copy blank, the label vanished for as
    long as the finger stayed down. The lens still lifts, slides, and tints the label it covers. */
@@ -315,12 +365,6 @@ h2 em,
   .lg-track[data-lifted] > .lg-track__item :is(.lg-nav__label, .lg-nav__icon) {
     -webkit-mask: none !important;
     mask: none !important;
-  }
-  /* ID | EN are 34px tall in the compact phone header: the same look, a 44px touch. */
-  .lang-track .lg-track__item::after {
-    content: "";
-    position: absolute;
-    inset: -5px 0;
   }
 }
 
@@ -337,13 +381,17 @@ h2 em,
 .site-header.is-scrolled {
   padding-top: 10px;
 }
-/* Clear glass with no blur: what passes behind the capsule stays sharp, and only the rim bends it. */
-.nav-bar,
+/* Frosted glass: a translucent tint over a soft blur, so the page passing behind the capsule reads as colour
+   and light instead of competing with the links. The rim still bends it. The glass controls inside take no
+   blur of their own, so nothing is blurred twice. */
+.nav-bar {
+  --lg-glass-blur: 12px;
+}
 .nav-bar .lg-glass {
   --lg-glass-blur: 0px;
 }
 .nav-bar {
-  --lg-glass-fill: rgba(8, 24, 41, 0.3);
+  --lg-glass-fill: var(--nav-fill);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -351,9 +399,7 @@ h2 em,
   padding: 8px 8px 8px 26px;
   border-radius: 999px;
   pointer-events: auto;
-  text-shadow:
-    0 0 2px rgba(5, 18, 33, 0.45),
-    0 1px 10px rgba(5, 18, 33, 0.75);
+  text-shadow: var(--nav-halo);
   transition:
     width 0.6s var(--ease),
     padding 0.6s var(--ease);
@@ -365,7 +411,7 @@ h2 em,
 .wordmark {
   position: relative;
   z-index: 2;
-  color: #fff;
+  color: var(--nav-fg);
   font-size: 23px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -390,8 +436,8 @@ h2 em,
 /* Section tabs: the library's lens track, nested in the capsule so the capsule is its glass. Press and hold
    a tab and the selection lifts into a lens that can be dragged along the bar. */
 .lg-track.nav-track {
-  --lg-fg: #fff;
-  --lg-track-active: #fff;
+  --lg-fg: var(--nav-fg);
+  --lg-track-active: var(--nav-fg);
   --lg-tab-selection: var(--glass-select);
   --lg-item-h: 44px;
   --lg-item-w: 0px;
@@ -441,7 +487,7 @@ html:not(.nav-enhanced) .nav-track {
   align-items: center;
   min-height: 44px;
   padding: 0 18px;
-  color: #fff;
+  color: var(--nav-fg);
   border-radius: 999px;
   transition:
     color 0.3s,
@@ -465,8 +511,8 @@ html:not(.nav-enhanced) .nav-track {
   margin-right: -12px;
   padding-inline: 18px;
   border-radius: 999px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
-  color: #fff;
+  box-shadow: inset 0 0 0 1px var(--nav-edge);
+  color: var(--nav-fg);
   font-size: 14px;
   font-weight: 600;
   transition:
@@ -502,40 +548,14 @@ html:not(.nav-enhanced) .nav-track {
   color: var(--ink);
   text-shadow: none;
 }
-/* Language switch at the end of the capsule: GlassSegmented with script, two plain links without. It sits
-   outside the navigation so it stays in the bar on phones, next to the menu button. */
+/* Language switch at the end of the capsule: a GlassSwitch with script (styled with the theme switch below), two
+   plain links without. It sits outside the navigation so it stays in the bar on phones, next to the menu button. */
 .lang-switch {
   position: relative;
   z-index: 2;
   display: flex;
   align-items: center;
   flex-shrink: 0;
-}
-.lg-track.lang-track {
-  --lg-fg: var(--muted);
-  --lg-track-active: var(--white);
-  --lg-item-h: 38px;
-  --lg-item-w: 44px;
-  --lg-pad: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-.lang-track .lg-track__item {
-  padding-inline: 8px;
-  transition:
-    color 0.3s,
-    height 0.6s var(--ease);
-}
-.lang-track .lg-track__item:hover,
-.lang-track .lg-track__item[aria-selected="true"] {
-  color: var(--white);
-}
-.is-scrolled .lg-track.lang-track {
-  --lg-item-h: 32px;
-}
-html:not(.nav-enhanced) .lang-track {
-  display: none;
 }
 .lang-links {
   display: flex;
@@ -561,6 +581,80 @@ html:not(.nav-enhanced) .lang-track {
 }
 .lang-link[aria-current] {
   background: var(--glass-select);
+}
+/* The light mode and language switches, side by side at the end of the capsule, above the phone overlay. The
+   right margin matches the space the 28px switches leave above and below them in the capsule. */
+.nav-tools {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+/* Light mode and language switches (components/theme-switch.tsx, components/language-switch.tsx): the library's
+   GlassSwitch. The library writes --lg-knob-x (the knob's centre) and --lg-lift (0 at rest, 1 while the knob is
+   held up as a lens) on the button, so a label on ::after rides the knob and fades while the lens is up. The
+   knob is always white, so the labels keep fixed colours. */
+:is(.theme-switch, .lang-toggle)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--lg-knob-x, 21px) - 12px);
+  width: 24px;
+  height: 28px;
+  opacity: calc(1 - var(--lg-lift, 0) * 2);
+  pointer-events: none;
+}
+/* Before the switch's script places the knob, an "on" switch shows it on the right. The script's inline styles
+   take over once it runs. The language is known to the server; a saved theme is only known to <html>. */
+:is([data-theme="light"] .theme-switch, .lang-toggle[aria-checked="true"]) {
+  --lg-knob-x: 43px;
+}
+:is([data-theme="light"] .theme-switch, .lang-toggle[aria-checked="true"]) .lg-switch__thumb {
+  transform: translate(22px, -50%) scale(0.655);
+}
+html:not(.nav-enhanced) :is(.theme-switch, .lang-toggle) {
+  display: none;
+}
+/* Light mode: filled with the sea when on, a moon on the knob over the deep-sea page and a sun by daylight. */
+.lg-switch.theme-switch {
+  --lg-switch-on: var(--sea);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z'/%3E%3C/svg%3E");
+}
+.theme-switch::after {
+  background: #0b2339;
+  -webkit-mask: var(--icon) center / 14px no-repeat;
+  mask: var(--icon) center / 14px no-repeat;
+}
+[data-theme="light"] .lg-switch.theme-switch {
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4.6'/%3E%3Cpath d='M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+[data-theme="light"] .theme-switch::after {
+  background: #a86b1f;
+}
+[data-theme="light"] .theme-switch .lg-switch__fill {
+  opacity: 1;
+}
+/* Language: the knob carries the page's language, ID on the left and EN on the right. Neither side is "on",
+   so the track keeps its colour both ways. */
+.lg-switch.lang-toggle {
+  --lg-switch-on: transparent;
+}
+.lang-toggle::after {
+  content: "ID";
+  display: grid;
+  place-items: center;
+  color: #0b2339;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-shadow: none;
+}
+.lang-toggle[aria-checked="true"]::after {
+  content: "EN";
 }
 .menu-toggle {
   display: none;
@@ -648,7 +742,7 @@ html:not(.nav-enhanced) .lang-track {
   margin-bottom: 26px;
   padding: 7px 16px 7px 13px;
   border-radius: 999px;
-  background: rgba(140, 207, 255, 0.06);
+  background: color-mix(in srgb, var(--sea-light) 6%, transparent);
   box-shadow: inset 0 0 0 1px var(--line-strong);
   font-size: 13px;
   font-weight: 600;
@@ -869,19 +963,19 @@ html:not(.nav-enhanced) .lang-track {
   background:
     linear-gradient(
       90deg,
-      rgba(5, 18, 33, 0.82),
-      rgba(5, 18, 33, 0.5) 11%,
-      rgba(5, 18, 33, 0.2) 25%,
-      rgba(5, 18, 33, 0.05) 38%,
-      rgba(5, 18, 33, 0) 50%
+      rgb(var(--dusk) / 0.82),
+      rgb(var(--dusk) / 0.5) 11%,
+      rgb(var(--dusk) / 0.2) 25%,
+      rgb(var(--dusk) / 0.05) 38%,
+      rgb(var(--dusk) / 0) 50%
     ),
     linear-gradient(
       0deg,
-      rgba(5, 18, 33, 0.5),
-      rgba(5, 18, 33, 0.16) 16%,
-      rgba(5, 18, 33, 0) 32%
+      rgb(var(--dusk) / 0.5),
+      rgb(var(--dusk) / 0.16) 16%,
+      rgb(var(--dusk) / 0) 32%
     ),
-    rgba(5, 18, 33, 0.08);
+    rgb(var(--dusk) / 0.08);
   pointer-events: none;
 }
 .portrait figcaption {
@@ -1296,7 +1390,7 @@ h2 em {
   position: absolute;
   width: 420px;
   height: 420px;
-  border: 1px solid rgba(140, 207, 255, 0.38);
+  border: 1px solid color-mix(in srgb, var(--sea-light) 38%, transparent);
   border-radius: 50%;
   right: -110px;
   bottom: -190px;
@@ -1345,7 +1439,7 @@ h2 em {
   background: var(--surface-2);
   border-radius: 999px;
   padding: 4px 12px;
-  color: #b9cde0;
+  color: var(--text-soft);
 }
 .project-link {
   display: flex;
@@ -1434,7 +1528,7 @@ h2 em {
 /* EWS: the cross-validation result itself, FNN in sea and BiLSTM in sand, over chart-paper rules. */
 .art-ews {
   background:
-    linear-gradient(rgba(140, 207, 255, 0.07) 1px, transparent 1px) 0 0 / 100% 44px,
+    linear-gradient(color-mix(in srgb, var(--sea-light) 7%, transparent) 1px, transparent 1px) 0 0 / 100% 44px,
     radial-gradient(100% 120% at 82% 0%, #134069, #081d33 70%);
   color: var(--sea-foam);
 }
@@ -1468,7 +1562,7 @@ h2 em {
   content: "";
   position: absolute;
   inset: auto 0 50%;
-  border-top: 1px dashed rgba(212, 238, 255, 0.35);
+  border-top: 1px dashed color-mix(in srgb, var(--sea-foam) 35%, transparent);
 }
 .ews-group {
   display: flex;
@@ -1609,7 +1703,7 @@ h2 em {
   padding: 24px 26px;
   margin-top: 40px;
   border-radius: 16px;
-  background: rgba(140, 207, 255, 0.04);
+  background: color-mix(in srgb, var(--sea-light) 4%, transparent);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .about-facts dt {
@@ -1655,7 +1749,7 @@ h2 em {
   margin-top: 26px;
   padding: 24px 26px;
   border-radius: 16px;
-  background: rgba(140, 207, 255, 0.04);
+  background: color-mix(in srgb, var(--sea-light) 4%, transparent);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .education h3,
@@ -1736,7 +1830,7 @@ h2 em {
   padding-left: 18px;
   font-size: 15px;
   line-height: 1.65;
-  color: #b9cde0;
+  color: var(--text-soft);
 }
 .role-points li::before {
   content: "";
@@ -1949,7 +2043,7 @@ h2 em {
   box-shadow: inset 0 0 0 1px var(--line);
   font-size: 13px;
   font-weight: 500;
-  color: #b9cde0;
+  color: var(--text-soft);
   transition:
     transform 0.4s var(--ease),
     color 0.3s,
@@ -2101,7 +2195,7 @@ h2 em {
     color 0.3s;
 }
 .copy-email:hover {
-  background: rgba(140, 207, 255, 0.18);
+  background: color-mix(in srgb, var(--sea-light) 18%, transparent);
 }
 .copy-email.is-done {
   color: var(--white);
@@ -2203,7 +2297,7 @@ h2 em {
   width: 100%;
   min-height: 44px;
   border: 0;
-  border-bottom: 1px solid rgba(159, 180, 202, 0.4);
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 40%, transparent);
   background: transparent;
   color: var(--text);
   padding: 9px 0;
@@ -2335,7 +2429,7 @@ h2 em {
   height: 38px;
   margin: -19px 0 0 -19px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(140, 207, 255, 0.55);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sea-light) 55%, transparent);
   pointer-events: none;
   opacity: 0;
   transition:
@@ -2348,7 +2442,7 @@ h2 em {
 }
 .cursor-ring.is-hover {
   scale: 1.55;
-  background: rgba(140, 207, 255, 0.08);
+  background: color-mix(in srgb, var(--sea-light) 8%, transparent);
 }
 /* While a lens is held, the pointer shows a grab and the ring steps aside so it does not sit on the lens. */
 .lg-track[data-lifted],
@@ -2546,9 +2640,9 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(140, 207, 255, 0.7) 20%,
+    color-mix(in srgb, var(--sea-light) 70%, transparent) 20%,
     var(--sea-foam) 50%,
-    rgba(140, 207, 255, 0.7) 80%,
+    color-mix(in srgb, var(--sea-light) 70%, transparent) 80%,
     transparent
   );
   opacity: 0;
@@ -2640,7 +2734,7 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   width: min(560px, 74vw);
   aspect-ratio: 5 / 1;
   translate: -50% -50%;
-  border: 1px solid rgba(140, 207, 255, 0.5);
+  border: 1px solid color-mix(in srgb, var(--sea-light) 50%, transparent);
   border-radius: 50%;
   opacity: 0;
 }
@@ -2674,12 +2768,12 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(140, 207, 255, 0.75) 18%,
+    color-mix(in srgb, var(--sea-light) 75%, transparent) 18%,
     var(--sea-foam) 50%,
-    rgba(140, 207, 255, 0.75) 82%,
+    color-mix(in srgb, var(--sea-light) 75%, transparent) 82%,
     transparent
   );
-  box-shadow: 0 0 16px rgba(140, 207, 255, 0.4);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--sea-light) 40%, transparent);
   scale: 0 1;
   animation: intro-horizon 0.95s 0.1s var(--ease-out) forwards;
 }
@@ -3015,7 +3109,7 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(5, 18, 33, 0.97);
+    background: rgb(var(--dusk) / 0.97);
     clip-path: circle(0% at calc(100% - 52px) 46px);
     visibility: hidden;
     pointer-events: none;
@@ -3044,8 +3138,8 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   .nav-enhanced .nav-track {
     display: none;
   }
-  /* The links have moved into the overlay; the switch stays in the bar beside the menu button. */
-  .nav-enhanced .lang-switch {
+  /* The links have moved into the overlay; the switches stay in the bar beside the menu button. */
+  .nav-enhanced .nav-tools {
     margin-left: auto;
     margin-right: -12px;
   }
@@ -3108,10 +3202,6 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
     width: calc(100% - 64px);
     padding: 3px 4px 3px 18px;
   }
-  .lg-track.lang-track {
-    --lg-item-h: 34px;
-    --lg-item-w: 40px;
-  }
   .hero-stage {
     display: block;
     min-height: 0;
@@ -3150,8 +3240,8 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   .portrait-frame::after {
     background: linear-gradient(
       0deg,
-      rgba(5, 18, 33, 0.5),
-      rgba(5, 18, 33, 0) 28%
+      rgb(var(--dusk) / 0.5),
+      rgb(var(--dusk) / 0) 28%
     );
   }
   .portrait-note {
@@ -3572,7 +3662,7 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   padding: 24px 26px 26px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: linear-gradient(160deg, rgba(17, 48, 77, 0.55), rgba(11, 35, 57, 0.2));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--surface-2) 55%, transparent), color-mix(in srgb, var(--surface) 20%, transparent));
 }
 .case-stats strong {
   display: block;
@@ -3675,7 +3765,7 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
 .case-intro {
   font-size: 17px;
   line-height: 1.75;
-  color: #c3d3e2;
+  color: var(--prose);
 }
 .case-section h3 {
   font-size: 20px;
@@ -3766,7 +3856,7 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   flex: 1;
   height: 10px;
   border-radius: 0 5px 5px 0;
-  background: rgba(140, 207, 255, 0.08);
+  background: color-mix(in srgb, var(--sea-light) 8%, transparent);
 }
 .bar-track::after {
   content: "";
@@ -3775,7 +3865,7 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   bottom: -9px;
   left: calc(var(--base, 0) * 100%);
   width: 1px;
-  background: rgba(212, 238, 255, 0.4);
+  background: color-mix(in srgb, var(--sea-foam) 40%, transparent);
 }
 .bar {
   display: block;
@@ -3864,7 +3954,7 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   padding-left: 28px;
   font-size: 15px;
   line-height: 1.6;
-  color: #c3d3e2;
+  color: var(--prose);
 }
 .ledger-col li::before {
   content: "○" / "";
@@ -3887,7 +3977,7 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   padding-left: 26px;
   font-size: 16px;
   line-height: 1.65;
-  color: #c3d3e2;
+  color: var(--prose);
 }
 .case-list li::before {
   content: "";
@@ -3925,10 +4015,11 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   }
 }
 @media (max-width: 900px) {
-  /* No menu button beside the switch here, so it needs none of the home page's offset. */
-  .nav-enhanced .case-header .lang-switch {
+  /* No menu button beside the switches here: none of the home page's offset, and the same space at the end of
+     the capsule as above and below the switches. */
+  .nav-enhanced .case-header .nav-tools {
     margin-left: 0;
-    margin-right: 0;
+    margin-right: 8px;
   }
 }
 @media (max-width: 760px) {
@@ -4023,7 +4114,7 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   padding-left: 40px;
   font-size: 15px;
   line-height: 1.6;
-  color: #c3d3e2;
+  color: var(--prose);
   counter-increment: flow;
 }
 .flow-col li::before {
@@ -4045,5 +4136,77 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   }
   .flow-col {
     padding: 22px 20px;
+  }
+}
+
+/* Light mode: what the tokens in :root[data-theme="light"] cannot carry. */
+:root[data-theme="light"] ::-webkit-scrollbar-thumb,
+:root[data-theme="light"]::-webkit-scrollbar-thumb {
+  background: #c3d3e2;
+}
+[data-theme="light"] .hero-stage {
+  background:
+    radial-gradient(
+      62% 72% at 80% 26%,
+      rgba(59, 151, 223, 0.16),
+      rgba(59, 151, 223, 0) 72%
+    ),
+    radial-gradient(
+      52% 62% at 4% 100%,
+      rgba(20, 80, 150, 0.1),
+      rgba(20, 80, 150, 0) 72%
+    );
+}
+[data-theme="light"] .portrait-note {
+  box-shadow: 0 18px 40px -14px rgba(7, 26, 46, 0.45);
+}
+[data-theme="light"] .tech-card {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 12px 28px -18px rgba(16, 45, 80, 0.35);
+}
+[data-theme="light"] .tech-card:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 16px 30px -18px rgba(16, 45, 80, 0.45);
+}
+/* Project art turns to pale water; the type on it is already navy through --sea-foam and --white. */
+[data-theme="light"] .art-softskill {
+  background: radial-gradient(90% 110% at 18% 8%, #eef6fd, #cfe3f5 72%);
+}
+[data-theme="light"] .art-himsi {
+  background: radial-gradient(90% 110% at 85% 10%, #e8f3fa, #c3dced 75%);
+}
+[data-theme="light"] .art-ews {
+  background:
+    linear-gradient(color-mix(in srgb, var(--sea-light) 7%, transparent) 1px, transparent 1px) 0 0 / 100% 44px,
+    radial-gradient(100% 120% at 82% 0%, #eef6fd, #d3e6f5 70%);
+}
+/* The sand is too pale to read as a bar on pale water, so BiLSTM takes a deeper sand. */
+[data-theme="light"] :is(.ews-bar-alt, .ews-swatch-alt) {
+  background: #9a5f17;
+}
+[data-theme="light"] .umn-logo {
+  background: #fff;
+}
+/* Logos with a light twin (components/tool-logo.tsx): one of the pair shows per theme. */
+.logo-on-light,
+[data-theme="light"] .logo-on-dark {
+  display: none;
+}
+[data-theme="light"] .logo-on-light {
+  display: block;
+}
+
+/* Switching theme fades the new page in over the old (lib/theme.ts). Other view transitions keep the root still. */
+:root.theme-fade::view-transition-new(root) {
+  animation: theme-in 0.4s ease-out both;
+}
+:root.theme-fade::view-transition-group(*) {
+  animation-duration: 0.4s;
+}
+@keyframes theme-in {
+  from {
+    opacity: 0;
   }
 }

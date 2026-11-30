@@ -1,4 +1,5 @@
 import { introRevealed } from "@/lib/intro";
+import { subscribeTheme } from "@/lib/theme";
 
 const clamp = (value: number, min = 0, max = 1) =>
   Math.min(max, Math.max(min, value));
@@ -293,6 +294,13 @@ function animate(
   let seaRunning = false;
   let width = 0;
   let height = 0;
+  // The constellation's colour is the theme's --particle (app/globals.css), read again when the theme switches.
+  let particle = "";
+  const readParticle = () => {
+    particle = getComputedStyle(canvas).getPropertyValue("--particle").trim() || "140 207 255";
+  };
+  readParticle();
+  cleanups.push(subscribeTheme(readParticle));
   function sizeSea() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     width = hero.offsetWidth;
@@ -322,7 +330,7 @@ function animate(
       return;
     }
     context.clearRect(0, 0, width, height);
-    context.fillStyle = "rgba(140, 207, 255, 0.6)";
+    context.fillStyle = `rgb(${particle} / 0.6)`;
     particles.forEach((particle) => {
       particle.x += particle.vx;
       particle.y += particle.vy;
@@ -352,7 +360,7 @@ function animate(
           context.beginPath();
           context.moveTo(particles[i].x, particles[i].y);
           context.lineTo(particles[j].x, particles[j].y);
-          context.strokeStyle = `rgba(140, 207, 255, ${0.17 * (1 - distance / 130)})`;
+          context.strokeStyle = `rgb(${particle} / ${0.17 * (1 - distance / 130)})`;
           context.stroke();
         }
       }

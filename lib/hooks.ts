@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { readTheme, subscribeTheme, type Theme } from "@/lib/theme";
 
 const subscribeScroll = (notify: () => void) => {
   window.addEventListener("scroll", notify, { passive: true });
@@ -22,6 +23,11 @@ export function useHydrated() {
     () => true,
     () => false,
   );
+}
+
+/** The colour theme on <html data-theme>; "dark" on the server and during hydration. */
+export function useTheme(): Theme {
+  return useSyncExternalStore(subscribeTheme, readTheme, () => "dark");
 }
 
 /** The current year in the browser; `fallback` in the server-rendered HTML. */

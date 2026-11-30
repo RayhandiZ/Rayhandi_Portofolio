@@ -32,6 +32,8 @@ export interface Content {
     openMenu: string;
     closeMenu: string;
     languageLabel: string;
+    /** Name of the light mode switch (components/theme-switch.tsx). */
+    themeLabel: string;
   };
   hero: {
     eyebrow: string;
@@ -147,6 +149,7 @@ export const CONTENT: Record<Lang, Content> = {
       openMenu: "Buka menu",
       closeMenu: "Tutup menu",
       languageLabel: "Bahasa",
+      themeLabel: "Mode terang",
     },
     hero: {
       eyebrow: "Hai, saya",
@@ -165,7 +168,7 @@ export const CONTENT: Record<Lang, Content> = {
       statusAction: "hubungi saya",
     },
     work: {
-      tagline: "Ide menjadi sesuatu yang nyata.",
+      tagline: "",
       title: {
         lead: "Dibangun dengan logika",
         tuck: ".",
@@ -173,7 +176,7 @@ export const CONTENT: Record<Lang, Content> = {
         breakBefore: true,
       },
       intro:
-        "Beberapa project yang mempertemukan pengembangan, data, dan desain.",
+        "",
       filterLabel: "Filter project",
       filters: { all: "Semua", web: "Web", app: "Aplikasi", data: "Data" },
       status: (shown) => `${shown} project ditampilkan`,
@@ -296,6 +299,7 @@ export const CONTENT: Record<Lang, Content> = {
       openMenu: "Open menu",
       closeMenu: "Close menu",
       languageLabel: "Language",
+      themeLabel: "Light mode",
     },
     hero: {
       eyebrow: "Hi, I’m",

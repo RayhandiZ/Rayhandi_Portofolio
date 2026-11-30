@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ToolLogo } from "@/components/tool-logo";
 
 interface Tool {
   name: string;
@@ -6,7 +6,8 @@ interface Tool {
 }
 
 // Two rows that drift in opposite directions. Logos are in public/logos (Devicon, MIT; Google Sheets from
-// Simple Icons, CC0), recoloured where the original would vanish on the dark cards.
+// Simple Icons, CC0), recoloured where the original would vanish on the dark cards; components/tool-logo.tsx
+// swaps in a light twin where that recolouring would vanish on the light ones.
 const ROWS: Tool[][] = [
   [
     { name: "HTML5", logo: "html5" },
@@ -42,7 +43,7 @@ export function TechBand() {
               <ul className="tech-set" key={copy} aria-hidden={copy > 0 || undefined}>
                 {tools.map(({ name, logo }) => (
                   <li className="tech-card" key={name}>
-                    <Image src={`/logos/${logo}.svg`} alt="" width={32} height={32} />
+                    <ToolLogo logo={logo} size={32} />
                     <span>{name}</span>
                   </li>
                 ))}

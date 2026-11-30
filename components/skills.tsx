@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { SplitHeadingText } from "@/components/split-heading";
+import { ToolLogo } from "@/components/tool-logo";
 import { CONTENT } from "@/lib/content";
 import type { Lang } from "@/lib/i18n";
 import { PROJECTS, type Project } from "@/lib/projects";
@@ -111,7 +111,7 @@ export function Skills({ lang }: { lang: Lang }) {
                   {tools.map(({ name, logo }) => (
                     <li key={name}>
                       {logo ? (
-                        <Image src={`/logos/${logo}.svg`} alt="" width={16} height={16} />
+                        <ToolLogo logo={logo} size={16} />
                       ) : (
                         // The page's mark, without data-spin, so lib/motion.ts leaves it still.
                         <svg className="mark" aria-hidden="true">

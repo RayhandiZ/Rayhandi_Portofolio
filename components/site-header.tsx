@@ -4,6 +4,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { GlassButton, GlassNav, useRefraction } from "@zakisheriff/liquid-glass";
 import { Arrow } from "@/components/arrow";
 import { LanguageSwitch } from "@/components/language-switch";
+import { ThemeSwitch } from "@/components/theme-switch";
 import { CONTENT } from "@/lib/content";
 import { useScrolledPast } from "@/lib/hooks";
 import type { Lang } from "@/lib/i18n";
@@ -209,7 +210,10 @@ export function SiteHeader({ lang }: { lang: Lang }) {
               {t.contact}
             </GlassButton>
           </nav>
-          <LanguageSwitch lang={lang} section={active} />
+          <div className="nav-tools">
+            <ThemeSwitch lang={lang} />
+            <LanguageSwitch lang={lang} section={active} />
+          </div>
           <button
             ref={toggle}
             type="button"
