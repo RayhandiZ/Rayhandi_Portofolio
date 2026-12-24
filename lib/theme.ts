@@ -42,6 +42,9 @@ export function syncThemeColor(theme: Theme) {
     ?.setAttribute("content", THEME_COLOR[theme]);
 }
 
+/** The fade that runs now. The switch pressed twice in a row starts the second one before the first has ended. */
+let fade: ViewTransition | null = null;
+
 /** Switches the page and remembers the choice. Where view transitions exist, the new theme fades in over the
     old one (.theme-fade in app/globals.css); with reduced motion it changes at once. */
 export function applyTheme(theme: Theme) {
@@ -60,7 +63,9 @@ export function applyTheme(theme: Theme) {
     typeof document.startViewTransition === "function";
   if (!animated) return swap();
   root.classList.add("theme-fade");
-  document
-    .startViewTransition(swap)
-    .finished.finally(() => root.classList.remove("theme-fade"));
+  const started = (fade = document.startViewTransition(swap));
+  started.finished.finally(() => {
+    // The class belongs to the latest fade, so an earlier one that was cut short leaves it alone.
+    if (fade === started) root.classList.remove("theme-fade");
+  });
 }

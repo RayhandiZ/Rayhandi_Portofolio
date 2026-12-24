@@ -12,10 +12,10 @@ import {
   SWELLS,
 } from "@/lib/water-shaders";
 
-/* The sea behind the page from the Project section down: sunlight on the water, in the page's own colours, growing
-   deeper with the scroll. The pointer, clicks and the timeline dots ripple it, each project tints it, and the
-   closing name lies on its floor. Its colours and strength are the --water-* tokens in app/globals.css.
-   lib/water.ts loads this file; without WebGL 2 the page simply keeps its plain backgrounds.
+/* The sea behind the page: sunlight on the water, in the page's own colours, growing deeper with the scroll. The
+   pointer, clicks and the timeline dots ripple it, each project tints it, and the closing name lies on its floor.
+   Its colours and strength are the --water-* tokens in app/globals.css. lib/water.ts loads this file; without
+   WebGL 2 the page simply keeps its plain backgrounds.
 
    With reduced motion the water is one still picture that scrolls with the page: no swell, no ripples. */
 
@@ -27,6 +27,11 @@ export interface Water {
 
 /** Text the water goes calm behind. Cards are not listed: they have a ground of their own. */
 const CALM_BEHIND = [
+  ".hero-status",
+  ".hero .eyebrow",
+  ".hero-statement",
+  ".hero-actions .button:not(.button-solid)",
+  ".portrait figcaption > *",
   ".work .section-top",
   ".work .section-heading h2",
   ".work .section-heading > p",
@@ -46,6 +51,8 @@ const CALM_BEHIND = [
   ".contact-form",
   ".footer",
 ].join(",");
+/** The name in the hero, only in the dark theme: by day it is dark type, and light behind it sets it off. */
+const CALM_AT_NIGHT = ".hero .name-first, .hero h1 em";
 
 /** The light drifts by slower than the page, so it reads as lying below it. */
 const PARALLAX = 0.35;
@@ -70,12 +77,9 @@ interface Target {
   height: number;
 }
 
-const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
-
 export function createWater(canvas: HTMLCanvasElement): Water | null {
-  const project = document.getElementById("project");
   // CSS hides the canvas where a moving ground is unwelcome (forced colours, more contrast).
-  if (!project || !canvas.offsetWidth) return null;
+  if (!canvas.offsetWidth) return null;
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     antialias: false,
@@ -87,14 +91,13 @@ export function createWater(canvas: HTMLCanvasElement): Water | null {
   // Off screen: the closing name is set on it, and it reads CSS colours.
   const paper = document.createElement("canvas").getContext("2d", { alpha: false });
   if (!gl || !paper) return null;
-  return fill(canvas, gl, paper, project);
+  return fill(canvas, gl, paper);
 }
 
 function fill(
   canvas: HTMLCanvasElement,
   gl: WebGL2RenderingContext,
   paper: CanvasRenderingContext2D,
-  project: HTMLElement,
 ): Water {
   const controller = new AbortController();
   const { signal } = controller;
@@ -204,7 +207,8 @@ function fill(
   }
 
   /* The page around the water. */
-  const calmBehind = [...document.querySelectorAll<HTMLElement>(CALM_BEHIND)];
+  const calmByDay = [...document.querySelectorAll<HTMLElement>(CALM_BEHIND)];
+  const calmAtNight = [...calmByDay, ...document.querySelectorAll<HTMLElement>(CALM_AT_NIGHT)];
   // Each project's pool of colour, in document coordinates, eased so a filter change glides instead of jumping.
   const pools = [...document.querySelectorAll<HTMLElement>(".timeline-item")].map((element) => ({
     element,
@@ -372,9 +376,8 @@ function fill(
 
   function paint({ program, at }: Pass, { ripples, light }: NonNullable<typeof targets>, scroll: number, ease: number) {
     // Where things are on the page, all read before anything is drawn so the browser lays it out only once.
-    const top = project.getBoundingClientRect().top;
-    const length = document.documentElement.scrollHeight - scroll - top;
-    const calm = calmBehind
+    const length = document.documentElement.scrollHeight;
+    const calm = (colours.dark ? calmAtNight : calmByDay)
       .map((element) => element.getBoundingClientRect())
       .filter((box) => box.width > 0 && box.bottom > -125 && box.top < height + 125)
       .slice(0, CALMS);
@@ -424,7 +427,7 @@ function fill(
     gl.uniform1f(at.uDrift, scroll * parallax);
     gl.uniform1f(at.uDark, colours.dark);
     gl.uniform1f(at.uStrength, colours.strength);
-    gl.uniform2f(at.uDepth, clamp(-top / length), clamp((height - top) / length));
+    gl.uniform2f(at.uDepth, scroll / length, (scroll + height) / length);
     gl.uniform3fv(at.uShallow, colours.shallow);
     gl.uniform3fv(at.uDeep, colours.deep);
     gl.uniform3fv(at.uGlow, colours.glow);
@@ -483,15 +486,8 @@ function fill(
   let drawnAt = 0;
   let drawnScroll = NaN;
   let owed = 0;
-  /** Everything above Project covers the water. */
-  const covered = () => project.getBoundingClientRect().top >= window.innerHeight;
   function frame(now: number) {
     if (signal.aborted || !passes || !targets) return;
-    // Covered water sleeps until the page scrolls.
-    if (covered()) {
-      running = false;
-      return;
-    }
     if (moving) requestAnimationFrame(frame);
     else running = false;
     const scroll = window.scrollY;
@@ -603,7 +599,7 @@ function fill(
     if (entries.some((entry) => entry.target === canvas)) {
       resize();
       // Drawn again at once, or the browser would show the emptied canvas as a black flash.
-      if (!covered()) draw(performance.now(), window.scrollY);
+      draw(performance.now(), window.scrollY);
     }
     wake();
   });

@@ -153,7 +153,7 @@ uniform float uTime;
 uniform float uDrift;       // pixels the water has moved up with the scroll
 uniform float uDark;        // 0: daylight, 1: deep sea
 uniform float uStrength;
-uniform vec2 uDepth;        // depth at the top and bottom of the screen: 0 at Project, 1 at the end of the page
+uniform vec2 uDepth;        // depth at the top and bottom of the screen: 0 at the start of the page, 1 at its end
 uniform vec3 uShallow;
 uniform vec3 uDeep;
 uniform vec3 uGlow;
@@ -240,11 +240,13 @@ void main() {
   for (int i = 0; i < uCalmCount; i++) calm = max(calm, 1. - smoothstep(-10., 125., edge(p, uCalm[i])));
   float strength = uStrength * (1. - mix(.7, .8, uDark) * calm);
 
-  // Five taps take the last hard edges off the mesh. 1 is plain daylight, more is gathered light.
-  vec2 tap = 1.7 / uSize;
-  vec3 focus = texture(uLight, uv).rgb * .28 + .18 * (
-    texture(uLight, uv + tap).rgb + texture(uLight, uv - tap).rgb +
-    texture(uLight, uv + vec2(tap.x, -tap.y)).rgb + texture(uLight, uv + vec2(-tap.x, tap.y)).rgb);
+  // Where light gathers most, the bent mesh is thinner than a pixel and its lines come out dotted. Nine taps, a
+  // pixel and a half apart, even that out. 1 is plain daylight, more is gathered light.
+  vec2 tap = 1.5 / vec2(textureSize(uLight, 0));
+  vec3 focus = vec3(0.);
+  for (int y = -1; y <= 1; y++)
+    for (int x = -1; x <= 1; x++)
+      focus += texture(uLight, uv + vec2(x, y) * tap).rgb * (x == 0 ? .5 : .25) * (y == 0 ? .5 : .25);
   // At night most of the coloured fringe goes: on navy it would read as a hard blue outline.
   focus = mix(focus, vec3(dot(focus, vec3(1. / 3.))), uDark * .75);
   vec3 lit = 1. - exp(-max(focus - .62, 0.) * mix(.52, .38, uDark));
@@ -281,7 +283,7 @@ void main() {
   if (uDark > .5) {
     vec2 stir = texture(uRipples, ((p + vec2(0., uLag)) / uCell + ${MARGIN}.5) / uGrid).rg;
     float wake = smoothstep(.05, .34, abs(stir.r) * .5 + abs(stir.g) * 1.6);
-    float deep = smoothstep(.28, .62, depth);
+    float deep = smoothstep(.36, .66, depth);
     float plankton = 0.;
     if (deep > 0.) plankton += specks(p, 148., 3u) * deep * .8;
     if (wake > 0.) plankton += (specks(p, 31., 11u) + specks(p, 21., 23u) * .8) * wake * 1.7;

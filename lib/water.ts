@@ -1,8 +1,7 @@
-import { introRevealed } from "@/lib/intro";
 import type { Water } from "@/lib/water-engine";
 
-/* Loads the sea behind the page (lib/water-engine.ts) once the opening has played and the browser has time to
-   spare, so the first screen neither downloads it nor waits for it. */
+/* Loads the sea behind the page (lib/water-engine.ts) once the browser has time to spare, so the first screen
+   does not wait for it. On a first visit that is behind the intro, and the horizon parts onto the sea. */
 
 let water: Water | null = null;
 
@@ -18,8 +17,6 @@ const idle = () =>
 export function startWater(canvas: HTMLCanvasElement): () => void {
   let stopped = false;
   const start = async () => {
-    await idle();
-    await introRevealed();
     await idle();
     if (stopped) return;
     const { createWater } = await import("@/lib/water-engine");

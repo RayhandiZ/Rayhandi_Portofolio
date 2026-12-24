@@ -35,12 +35,11 @@
     0 1px 10px rgb(var(--dusk) / 0.75);
   --nav-fill: rgba(8, 24, 41, 0.45);
   --nav-edge: rgba(255, 255, 255, 0.24);
-  /* The hero's constellation (lib/motion.ts), as RGB channels. */
+  /* The hero's constellation for browsers without water (lib/motion.ts), as RGB channels. */
   --particle: 140 207 255;
-  /* The water behind the page from Project down (lib/water-engine.ts): its colour near the surface and on the
-     floor, the light on it, the tone it evens out to behind text, the closing name in shade and in light, and
-     the shadow of what floats on it. --water-strength is the volume knob for the light: 0 leaves flat colour,
-     1 is as designed. */
+  /* The water behind the page (lib/water-engine.ts): its colour near the surface and on the floor, the light on
+     it, the tone it evens out to behind text, the closing name in shade and in light, and the shadow of what
+     floats on it. --water-strength is the volume knob for the light: 0 leaves flat colour, 1 is as designed. */
   --water-shallow: #071b30;
   --water-deep: #030d1b;
   --water-light: #4aa6ea;
@@ -710,8 +709,8 @@ html:not(.nav-enhanced) :is(.theme-switch, .lang-toggle) {
   transform: translateY(-8px) rotate(-45deg);
 }
 
-/* The water behind the page from the Project section down (components/water.tsx). It is clear until its first
-   frame is drawn, and while it shows, the sections that had a ground of their own let it through. */
+/* The water behind the page (components/water.tsx). It is clear until its first frame is drawn, and while it
+   shows, the sections that had a ground of their own let it through. */
 .water {
   position: fixed;
   top: 0;
@@ -728,8 +727,24 @@ html:not(.nav-enhanced) :is(.theme-switch, .lang-toggle) {
 .water.is-on {
   opacity: 1;
 }
-.water.is-on ~ main :is(.about-section, .contact-section) {
+.water.is-on ~ main :is(.tech-band, .about-section, .contact-section) {
   background: transparent;
+}
+.water.is-on ~ main .tech-band {
+  border-color: transparent;
+}
+/* The hero is on screen when the water comes up, so there the two trade places in one fade. */
+.hero-stage::before,
+.hero-canvas {
+  transition:
+    opacity 0.8s,
+    visibility 0.8s;
+}
+.water.is-on ~ main .hero-stage::before,
+.water.is-on ~ main .hero-canvas {
+  opacity: 0;
+  visibility: hidden;
+  animation: none;
 }
 /* Two cards are only tinted glass on a plain ground. Over water they need more of one for their small type. */
 .water.is-on ~ main :is(.about-facts, .education) {
@@ -754,8 +769,7 @@ html:not(.nav-enhanced) :is(.theme-switch, .lang-toggle) {
   }
 }
 
-/* Hero: full-height deep sea, the name large enough to reach over the portrait's edge. Its last layer is solid,
-   so the water starts below it. */
+/* Hero: full-height deep sea, the name large enough to reach over the portrait's edge. */
 .hero-stage {
   position: relative;
   display: flex;
@@ -763,6 +777,12 @@ html:not(.nav-enhanced) :is(.theme-switch, .lang-toggle) {
   min-height: 100vh;
   min-height: 100svh;
   overflow: clip;
+}
+/* Its colour for as long as there is no water behind it. */
+.hero-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(
       62% 72% at 80% 26%,
@@ -773,8 +793,7 @@ html:not(.nav-enhanced) :is(.theme-switch, .lang-toggle) {
       52% 62% at 4% 100%,
       rgba(20, 80, 150, 0.24),
       rgba(20, 80, 150, 0) 72%
-    ),
-    var(--bg);
+    );
 }
 .hero-canvas {
   position: absolute;
@@ -798,6 +817,8 @@ html:not(.nav-enhanced) :is(.theme-switch, .lang-toggle) {
   min-width: 0;
 }
 .hero .eyebrow {
+  /* As wide as its words, so the water goes calm behind those alone. */
+  width: fit-content;
   font-size: 16px;
 }
 /* Availability, the first thing in the hero. It is a link to the contact section, not a control, so it stays solid. */
@@ -2534,7 +2555,7 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   opacity: 0;
 }
 
-/* Motion. The sea (particles, rim light, typing) stays alive; everything else answers load, scroll, or pointer. */
+/* Motion. The sea (water, rim light, typing) stays alive; everything else answers load, scroll, or pointer. */
 .motion .hero h1,
 .motion .hero-status,
 .motion .hero .eyebrow,
@@ -2610,6 +2631,18 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
 }
 .motion .hero-play figcaption {
   animation-delay: 1.1s;
+}
+/* The constellation is for browsers without water, so it waits to see whether the water comes. */
+.motion .hero-canvas {
+  opacity: 0;
+}
+.motion .hero-play .hero-canvas {
+  animation: stand-in 1.2s 2.5s forwards;
+}
+@keyframes stand-in {
+  to {
+    opacity: 1;
+  }
 }
 @keyframes rise {
   from {
@@ -3049,6 +3082,12 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
 ::view-transition-group(*) {
   animation-duration: 0.7s;
   animation-timing-function: var(--ease-out);
+}
+/* Named elements are drawn above the whole page while a transition runs. On phones the cards glide past the button
+   back to the top, so it takes a name too, or they would cover it. Not the navbar: glass inside a named element
+   loses the page behind it, even at rest. */
+:root:active-view-transition:not(.theme-fade) .to-top.is-visible {
+  view-transition-name: to-top;
 }
 
 @media (max-width: 1100px) {
@@ -3627,7 +3666,9 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
   }
   .hero-stage {
     min-height: 0;
-    background: none;
+  }
+  .hero-stage::before {
+    display: none;
   }
   .hero {
     padding: 20px 0;
@@ -4225,7 +4266,7 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
 :root[data-theme="light"]::-webkit-scrollbar-thumb {
   background: #c3d3e2;
 }
-[data-theme="light"] .hero-stage {
+[data-theme="light"] .hero-stage::before {
   background:
     radial-gradient(
       62% 72% at 80% 26%,
@@ -4236,8 +4277,7 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
       52% 62% at 4% 100%,
       rgba(20, 80, 150, 0.1),
       rgba(20, 80, 150, 0) 72%
-    ),
-    var(--bg);
+    );
 }
 /* The chips' own tint is the colour of daylight water, so over it they turn white like the ones in Skills. */
 [data-theme="light"] .water.is-on ~ main .roles .tags span {
@@ -4303,6 +4343,16 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
 }
 :root.theme-fade::view-transition-group(*) {
   animation-duration: 0.4s;
+}
+/* The cards are named so they can glide when the filter changes. In this fade the names would lift them above the
+   navbar until it ends. */
+:root.theme-fade .timeline-item {
+  view-transition-name: none;
+}
+/* The fade already carries every colour over. The contact button's own transition would trail behind it, showing
+   dark type on a dark button for a moment. */
+:root.theme-fade .nav-contact {
+  transition: none;
 }
 @keyframes theme-in {
   from {

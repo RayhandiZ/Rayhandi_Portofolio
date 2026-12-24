@@ -288,8 +288,9 @@ function animate(
     })();
   }
 
-  /* The sea: constellation on the canvas and the light circling the portrait share one loop,
-     and it sleeps when the hero is off screen or the tab is hidden. */
+  /* The sea: the light circling the portrait and, in browsers without water (lib/water.ts), a constellation on
+     the canvas share one loop, and it sleeps when the hero is off screen or the tab is hidden. */
+  const water = document.querySelector(".water");
   const pointer: { x: number | null; y: number | null } = { x: null, y: null };
   let particles: Array<{ x: number; y: number; vx: number; vy: number; r: number }> = [];
   let seaRunning = false;
@@ -330,6 +331,12 @@ function animate(
       seaRunning = false;
       return;
     }
+    requestAnimationFrame(sea);
+    rim.style.setProperty(
+      "--angle",
+      `${((now / 7000) * 360 + window.scrollY * 0.2) % 360}deg`,
+    );
+    if (water?.classList.contains("is-on")) return;
     context.clearRect(0, 0, width, height);
     context.fillStyle = `rgb(${particle} / 0.6)`;
     particles.forEach((particle) => {
@@ -366,11 +373,6 @@ function animate(
         }
       }
     }
-    rim.style.setProperty(
-      "--angle",
-      `${((now / 7000) * 360 + window.scrollY * 0.2) % 360}deg`,
-    );
-    requestAnimationFrame(sea);
   }
   on(hero, "pointermove", (event) => {
     const box = hero.getBoundingClientRect();
