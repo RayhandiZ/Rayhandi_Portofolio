@@ -81,9 +81,6 @@ export function Contact({ lang }: { lang: Lang }) {
           Rayhandi <em>Zulmi.</em>
         </div>
         <footer className="footer">
-          <a className="footer-brand" href="#beranda">
-            RZ
-          </a>
           <p>
             © <CurrentYear /> Rayhandi Zulmi
           </p>
