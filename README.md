@@ -34,6 +34,7 @@ Situs ini statis (halaman `/` di-prerender saat build) dan tidak memerlukan back
 - `components/`: satu file per bagian (`hero`, `work`, `about`, `experience`, `skills`, `contact`) dan per kontrol (`site-header`, `language-switch`, `project-browser`, `contact-form`, `copy-email`, `local-time`, `to-top`).
 - `lib/content.ts`: semua teks halaman dalam dua bahasa. `lib/projects.tsx`: data project, juga dua bahasa. `lib/site.ts`: alamat dan nama situs, email, tautan, dan daftar section navigasi.
 - `lib/motion.ts`: seluruh motion halaman (lihat di bawah). `lib/smooth-scroll.ts`: scroll halus dengan Lenis (lihat Scroll halus).
+- `components/water.tsx`, `lib/water.ts`, `lib/water-engine.ts`, dan `lib/water-shaders.ts`: air di belakang halaman dari Project sampai footer (lihat Air di latar).
 - `lib/experience.ts`: pengalaman kerja, organisasi, pendidikan, kutipan surat referensi, dan sertifikat, diringkas dari CV di `public/cv/`. `public/certificates/`: gambar sertifikat yang ditautkan dari section Pengalaman.
 - `config/liquid-glass-loader.cjs`: dua penyesuaian pada paket kaca saat build (lihat Liquid glass).
 - `public/images/`: foto dan logo asli, plus `rayhandi-og.jpg`, potongan foto untuk gambar preview. `app/fonts/`: font lokal beserta lisensi SIL Open Font License. Cormorant sudah dipangkas ke huruf Latin dalam format WOFF2 (21 KB, dari 95 KB); `app/fonts/og/` berisi salinan TTF untuk gambar preview. Cara membuat keduanya ada di `app/fonts/README.md`.
@@ -41,7 +42,7 @@ Situs ini statis (halaman `/` di-prerender saat build) dan tidak memerlukan back
 ### Mengubah isi
 
 - **Teks halaman:** `lib/content.ts`, dengan blok `id` dan `en` berdampingan. TypeScript akan menandai jika satu bahasa kekurangan teks. Label yang di versi Indonesia memang sudah berbahasa Inggris ("Selected work", "Let's connect", band disiplin) ditulis langsung di komponennya dan sama di kedua bahasa.
-- **Project:** tambahkan entri pada array `PROJECTS` di `lib/projects.tsx` (kategori, cover, nama pendek, judul, deskripsi, tag, tautan). Nama pendek, judul, deskripsi, dan label tautan diisi `{ id, en }`. Jumlah pada filter dihitung otomatis. Entri pertama selalu menjadi project utama.
+- **Project:** tambahkan entri pada array `PROJECTS` di `lib/projects.tsx` (kategori, cover, nama pendek, judul, deskripsi, tag, tautan). Nama pendek, judul, deskripsi, dan label tautan diisi `{ id, en }`. Jumlah pada filter dihitung otomatis. Entri pertama selalu menjadi project utama. Warna airnya diatur terpisah (lihat Air di latar).
 - **Keahlian:** `SKILL_GROUPS` di `components/skills.tsx`, dengan nama file logo dari `public/logos` (alat tanpa logo memakai tanda ✳); ringkasan tiap kelompok ada di `lib/content.ts`. Kalimat "Dipakai di ..." di bawah tiap kelompok dibuat dari tag project: project yang tag-nya menyebut salah satu alat di kelompok itu ikut disebut, dengan nama pendeknya sebagai tautan ke kartunya. Jadi saat menambah project, beri tag yang sama dengan nama alatnya (beda huruf besar-kecil dan akhiran ".js" tidak masalah).
 - **Email, GitHub, LinkedIn, domain, dan nama situs:** `lib/site.ts`. `SITE_NAME` menjadi judul tab dan nama situs di preview tautan.
 - **Pengalaman dan CV:** `lib/experience.ts` dan `public/cv/CV_Rayhandi_Zulmi.pdf` (alamatnya `CV_PATH` di `lib/site.ts`). Ganti keduanya bersamaan supaya halaman dan PDF bercerita sama. PDF itu memuat nomor telepon dan ikut terpublikasi saat deploy.
@@ -54,6 +55,7 @@ Situs ini statis (halaman `/` di-prerender saat build) dan tidak memerlukan back
 Gabungan dua versi: atmosfer laut dalam dari [portofolio sebelumnya](https://rayhandi-portofolio.vercel.app/), dengan komposisi dan gerak scroll dari redesign editorial.
 
 - Navy #051221 dan #071a2e, permukaan #0b2339, gradasi laut #d4eeff ke #3b97df, satu warna pasir #e6d3b3 untuk cover DigiTask.
+- Makin di-scroll, makin menyelam: dari Project ke bawah, halaman terapung di atas air yang makin dalam (lihat Air di latar).
 - Plus Jakarta Sans untuk struktur; Cormorant Garamond italic dengan gradasi laut untuk aksen personal.
 - UMN Softskill sebagai featured project, diikuti HIMSI UMN dan DigiTask.
 - Variasi tata letak: hero penuh dengan nama yang menimpa foto, featured project, dua project pendukung, profil, pengalaman dan pendidikan, skill, kontak dengan kartu form. Section Pengalaman tidak punya tab sendiri; selama dibaca, tab Tentang yang menyala.
@@ -108,12 +110,25 @@ Tanpa library animasi; semuanya di `app/globals.css` dan `lib/motion.ts`, dijala
 - **Ide utama, sans ke serif:** bagian `em` pada judul berubah dari Plus Jakarta Sans ke Cormorant italic mengikuti scroll, memerankan kalimat "Dibangun dengan logika. Dirancang dengan rasa." Judul skill melakukan hal yang sama saat di-hover.
 - **Laut (berjalan terus selama hero terlihat):** konstelasi partikel yang tertarik ke kursor, cahaya yang mengitari bingkai foto, teks peran yang mengetik sendiri, dan titik status yang berdenyut di pill ketersediaan. Berhenti saat hero keluar layar atau tab disembunyikan (denyutnya lewat kelas `is-offscreen` pada hero).
 - **Pembuka:** pill ketersediaan muncul lebih dulu, huruf nama naik satu per satu, foto terbuka dari bawah, stiker menempel terakhir. Tanpa preloader yang memblokir.
-- **Scroll:** foto dan nama bergeser halus, tanda ✳ berputar, band disiplin hanya bergerak saat halaman di-scroll, kartu project bergeser berbeda kecepatan, section About dan Kontak melebar sampai penuh, kalimat About menyala kata demi kata, nama besar menutup halaman di footer.
+- **Scroll:** foto dan nama bergeser halus, tanda ✳ berputar, band disiplin hanya bergerak saat halaman di-scroll, kartu project bergeser berbeda kecepatan, section About dan Kontak melebar sampai penuh (terlihat hanya tanpa air, karena di atas air latar keduanya bening), kalimat About menyala kata demi kata, nama besar menutup halaman di footer.
 - **Pointer dan aksi:** kartu project miring 3D dan isinya mengikuti pointer, sudut cover melengkung, cincin mengikuti kursor (kursor asli tetap ada), navbar mengecil saat di-scroll dan kembali normal di paling atas, garis tautan tergambar, panah bertukar saat di-hover, label form mengambang, filter memakai View Transitions.
 
 React merender markup-nya; `lib/motion.ts` hanya menganimasikannya. Saat harus menyusun ulang teks (wipe serif, nama yang dipecah per huruf, kalimat yang menyala), modul ini menyimpan node asli dan mengembalikannya saat cleanup.
 
 Dengan `prefers-reduced-motion` atau tanpa JavaScript, semua konten tampil dalam kondisi akhir dan diam, dan navigasi memakai tautan biasa. Jika JavaScript gagal dimuat, skrip di `components/root-document.tsx` mengembalikan halaman ke kondisi itu setelah enam detik.
+
+## Air di latar
+
+Dari section Project sampai footer, latar halaman adalah air: cahaya matahari yang terkumpul menjadi garis-garis terang di dasar kolam (kaustik). Idenya, makin di-scroll makin menyelam: air makin dalam ke bawah, dan nama penutup terbaring di dasarnya. Hero dan tech band menutupi air, jadi keduanya tidak berubah.
+
+- **Cara kerja:** WebGL 2 tanpa library, tiga langkah per frame: riak, cahaya, lalu halaman. `lib/water-engine.ts` menjalankannya, `lib/water-shaders.ts` berisi program GPU-nya, dan `components/water.tsx` menaruh kanvasnya di belakang halaman. `lib/water.ts` baru memuat mesinnya (9 KB gzip) saat pembuka selesai dan browser senggang. Tekniknya dari Evan Wallace, [Rendering Realtime Caustics in WebGL](https://medium.com/@evanwallace/rendering-realtime-caustics-in-webgl-2a99a29a0b2c).
+- **Yang mengaduknya:** gerakan kursor, klik atau tap, dan titik timeline yang menyala. Di mode gelap, plankton menyala di air yang teraduk.
+- **Kuat lemahnya:** `--water-strength` di awal `app/globals.css`. Nilai 1 sesuai rancangan, 0 hanya menyisakan warna polos. Token `--water-*` lainnya mengatur warna air di tiap tema.
+- **Warna tiap project:** `--water-tint` menurut ID kartu di `app/globals.css`, sekali untuk mode gelap (di dekat `.timeline-item`) dan sekali untuk mode terang (blok "Light mode" di akhir file). Project baru memakai biru laut sampai diberi warnanya sendiri.
+- **Teks tetap terbaca:** air menjadi tenang di belakang teks dan di sana hanya menyisakan 20 sampai 30% cahayanya. Daftarnya `CALM_BEHIND` di `lib/water-engine.ts`. Teks baru yang langsung di atas air, bukan di dalam kartu, perlu ditambahkan ke daftar itu.
+- **Nama penutup:** dengan mouse, air yang menggambar namanya supaya ikut beriak. Teks aslinya tetap di tempat dalam keadaan bening, dan tampil lagi jika airnya hilang. Di layar sentuh dan di perangkat yang tidak sanggup menggambarnya dengan tajam, nama tetap teks biasa.
+- **Beban:** air berhenti selama tertutup hero. Saat halaman diam ia digambar sekitar 30 sampai 40 kali per detik, dan saat di-scroll pada setiap frame. Jika perangkat tidak sanggup, ketajamannya turun bertahap. Lajunya hanya dinilai selama halaman di-scroll, jadi sendatan sesaat saat ganti tema atau menyaring project tidak ikut dihitung.
+- **Tanpa air:** dengan `prefers-reduced-motion`, airnya satu gambar diam yang ikut ter-scroll. Tanpa WebGL 2, tanpa JavaScript, saat dicetak, atau dengan `forced-colors` dan `prefers-contrast: more`, halaman memakai latar polosnya. Untuk mematikannya sama sekali, hapus `<Water />` dari `components/home.tsx`.
 
 ## Scroll halus
 
@@ -198,6 +213,20 @@ Diperiksa pada build produksi dengan Chrome headless:
 - Kutipan surat referensi PT Link Net tampil satu kali, di bawah peran HR Data Analytics Intern, bertanda `lang="en"` di kedua versi bahasa, dengan keterangan "Kutipan surat referensi, 3 September 2026" / "From the reference letter, 3 September 2026".
 - Daftar Sertifikat di kolom kanan, setelah Organisasi. Kedua gambar tersaji sebagai `image/jpeg` (170.207 dan 295.191 byte), dibuka di tab baru, dan nama tautannya untuk pembaca layar menyebut sertifikatnya ("Lihat sertifikat: Intro to Programming").
 - Tanpa horizontal overflow di 320, 375, 768, 1024, 1280, 1366, 1440, dan 1920 px di kedua bahasa. Kolom kiri yang sticky (578–600 px) tetap muat di bawah navbar, termasuk di layar 1280×720 (ruang 610 px).
+
+### Air di latar (Desember 2026)
+
+Diperiksa di kedua tema pada build produksi dengan Chrome headless:
+
+- `next build`, `tsc --noEmit`, dan ESLint tanpa error. Mesin air (9,3 KB gzip) tidak ikut dimuat di HTML awal, dan pemuatannya tidak menambah sendatan pada pembuka hero.
+- Kontras diukur dari piksel asli di belakang tiap baris teks, beberapa kali selama air bergerak: 132 baris di 1440 px dan 129 baris di 390 px. Semuanya memenuhi WCAG AA (4,5:1), dengan dua pengecualian sesaat: teks biru yang sedang lewat tepat di bawah bayangan kapsul navbar (4,3) dan teks yang baru saja diklik di mode gelap (4,45). Label navbar di atas air paling rendah 4,89.
+- Tanpa horizontal overflow di 12 lebar dari 320 sampai 2560 px, di `/` dan `/en`.
+- Ganti tema, filter project, ganti bahasa, buka studi kasus lalu tombol Back, ubah ukuran jendela, dan konteks WebGL yang hilang lalu kembali: air menyesuaikan diri tanpa error. Satu-satunya pesan adalah "ResizeObserver loop" saat lebar jendela diubah, yang juga muncul tanpa air.
+- Reduced motion (gambar diam), tanpa WebGL, tanpa JavaScript, `forced-colors`, `prefers-contrast: more`, dan cetak.
+- Scroll dari Project ke footer di layar 144 Hz: median 7 ms per frame dengan maupun tanpa air, di Intel Iris Xe dan GeForce RTX 4050. Di Iris Xe, satu gambar air memakan 2 sampai 4 ms waktu GPU selama scroll.
+- Perangkat lambat disimulasikan dengan jeda buatan: ketajaman turun bertahap jika kartu grafis yang tidak sanggup, dan kembali seperti semula jika penyebabnya bukan air. Ganti tema, filter, dan menyeret tepi jendela dengan CPU diperlambat 4x tidak menurunkannya.
+
+Belum diuji: Safari, Firefox, dan ponsel sungguhan.
 
 ## Catatan migrasi
 

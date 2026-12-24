@@ -1,5 +1,6 @@
 import { introRevealed } from "@/lib/intro";
 import { subscribeTheme } from "@/lib/theme";
+import { dropAt } from "@/lib/water";
 
 const clamp = (value: number, min = 0, max = 1) =>
   Math.min(max, Math.max(min, value));
@@ -626,6 +627,11 @@ function animate(
       if (reached !== item.reached) {
         item.reached = reached;
         item.element.classList.toggle("is-reached", reached);
+        // A dot that lights falls into the water behind it.
+        if (reached && item.dot) {
+          const { left, top, width: size } = item.dot.getBoundingClientRect();
+          dropAt(left + size / 2, top + size / 2);
+        }
       }
     });
 

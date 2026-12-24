@@ -37,6 +37,18 @@
   --nav-edge: rgba(255, 255, 255, 0.24);
   /* The hero's constellation (lib/motion.ts), as RGB channels. */
   --particle: 140 207 255;
+  /* The water behind the page from Project down (lib/water-engine.ts): its colour near the surface and on the
+     floor, the light on it, the tone it evens out to behind text, the closing name in shade and in light, and
+     the shadow of what floats on it. --water-strength is the volume knob for the light: 0 leaves flat colour,
+     1 is as designed. */
+  --water-shallow: #071b30;
+  --water-deep: #030d1b;
+  --water-light: #4aa6ea;
+  --water-calm: #020c18;
+  --water-name: #a9cbe6;
+  --water-name-lit: #ffffff;
+  --water-shade: rgba(0, 4, 10, 0.8);
+  --water-strength: 1;
   --serif: var(--font-cormorant), Georgia, serif;
   --sans: var(--font-jakarta), "Segoe UI", sans-serif;
   /* Liquid glass is @zakisheriff/liquid-glass; its stylesheet loads before this one. These tokens tune it to
@@ -92,6 +104,13 @@
   --nav-fill: rgba(255, 255, 255, 0.55);
   --nav-edge: rgba(7, 26, 46, 0.18);
   --particle: 22 103 173;
+  --water-shallow: #d6e6f5;
+  --water-deep: #bfd7ee;
+  --water-light: #ffffff;
+  --water-calm: #e9f2fb;
+  --water-name: #071a2e;
+  --water-name-lit: #4fa3e6;
+  --water-shade: rgba(16, 55, 100, 0.42);
   --lg-fill: rgba(255, 255, 255, 0.5);
   --lg-fill-pressed: rgba(210, 226, 241, 0.72);
   --lg-brightness: 1.02;
@@ -691,7 +710,52 @@ html:not(.nav-enhanced) :is(.theme-switch, .lang-toggle) {
   transform: translateY(-8px) rotate(-45deg);
 }
 
-/* Hero: full-height deep sea, the name large enough to reach over the portrait's edge. */
+/* The water behind the page from the Project section down (components/water.tsx). It is clear until its first
+   frame is drawn, and while it shows, the sections that had a ground of their own let it through. */
+.water {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  /* Large viewport units: the canvas keeps its size when a phone's toolbar slides away. */
+  height: 100lvh;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s;
+}
+.water.is-on {
+  opacity: 1;
+}
+.water.is-on ~ main :is(.about-section, .contact-section) {
+  background: transparent;
+}
+/* Two cards are only tinted glass on a plain ground. Over water they need more of one for their small type. */
+.water.is-on ~ main :is(.about-facts, .education) {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+/* Project cards float: the shadow they cast lies on the floor below them. */
+.water.is-on ~ main .project-card:not(:hover) {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 28px 44px -20px var(--water-shade);
+}
+/* The water draws the closing name; the text keeps its place, and comes back if the water goes. */
+.water.is-on ~ main .footer-name.is-sunk {
+  opacity: 0;
+}
+@media print, (forced-colors: active), (prefers-contrast: more) {
+  .water {
+    display: none;
+  }
+  .water.is-on ~ main .footer-name.is-sunk {
+    opacity: 1;
+  }
+}
+
+/* Hero: full-height deep sea, the name large enough to reach over the portrait's edge. Its last layer is solid,
+   so the water starts below it. */
 .hero-stage {
   position: relative;
   display: flex;
@@ -709,7 +773,8 @@ html:not(.nav-enhanced) :is(.theme-switch, .lang-toggle) {
       52% 62% at 4% 100%,
       rgba(20, 80, 150, 0.24),
       rgba(20, 80, 150, 0) 72%
-    );
+    ),
+    var(--bg);
 }
 .hero-canvas {
   position: absolute;
@@ -1210,6 +1275,20 @@ h2 em {
   background: linear-gradient(var(--sea-light), var(--sea));
   transform: scaleY(var(--seg, 1));
   transform-origin: top;
+}
+/* The colour each project lends the water on the empty side of the line (lib/water-engine.ts), taken from its
+   cover: sea blue unless set, sand for DigiTask, teal for HIMSI, indigo for the early warning system. */
+.timeline-item {
+  --water-tint: #104a7d;
+}
+#project-digitask {
+  --water-tint: #5e4423;
+}
+#project-himsi {
+  --water-tint: #0c5562;
+}
+#project-ews-ipk {
+  --water-tint: #2a4085;
 }
 .timeline-end {
   padding-bottom: 0;
@@ -4157,7 +4236,25 @@ body:has(.lg-track[data-lifted]) .cursor-ring.is-on {
       52% 62% at 4% 100%,
       rgba(20, 80, 150, 0.1),
       rgba(20, 80, 150, 0) 72%
-    );
+    ),
+    var(--bg);
+}
+/* The chips' own tint is the colour of daylight water, so over it they turn white like the ones in Skills. */
+[data-theme="light"] .water.is-on ~ main .roles .tags span {
+  background: var(--surface);
+}
+/* The same project tints as pale water. */
+[data-theme="light"] .timeline-item {
+  --water-tint: #a9cdf0;
+}
+[data-theme="light"] #project-digitask {
+  --water-tint: #f6dfae;
+}
+[data-theme="light"] #project-himsi {
+  --water-tint: #a2dce4;
+}
+[data-theme="light"] #project-ews-ipk {
+  --water-tint: #b9cff5;
 }
 [data-theme="light"] .portrait-note {
   box-shadow: 0 18px 40px -14px rgba(7, 26, 46, 0.45);

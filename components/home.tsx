@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Skills } from "@/components/skills";
 import { TechBand } from "@/components/tech-band";
 import { ToTop } from "@/components/to-top";
+import { Water } from "@/components/water";
 import { Work } from "@/components/work";
 import { CONTENT } from "@/lib/content";
 import type { Lang } from "@/lib/i18n";
@@ -23,6 +24,8 @@ export function Home({ lang }: { lang: Lang }) {
         {CONTENT[lang].skipLink}
       </a>
       <SiteHeader lang={lang} />
+      {/* Before <main>: app/globals.css clears the section backgrounds that follow it once there is water. */}
+      <Water />
       <main id="main">
         <Hero lang={lang} />
         <TechBand />
