@@ -49,7 +49,7 @@ export const PROJECTS: Project[] = [
   {
     id: "umn-softskill",
     category: "web",
-    period: { id: "Sep – Okt 2026", en: "Sep – Oct 2026" },
+    period: { id: "Sep – Des 2026", en: "Sep – Dec 2026" },
     art: "art-softskill",
     cover: (lang) => (
       <>
