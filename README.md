@@ -128,7 +128,8 @@ Dari hero sampai footer, latar halaman depan adalah air: cahaya matahari yang te
 - **Teks tetap terbaca:** air menjadi tenang di belakang teks dan di sana hanya menyisakan 20 sampai 30% cahayanya. Daftarnya `CALM_BEHIND` di `lib/water-engine.ts`. Teks baru yang langsung di atas air, bukan di dalam kartu, perlu ditambahkan ke daftar itu. Nama di hero punya daftar sendiri, `CALM_AT_NIGHT`, yang hanya berlaku di mode gelap: di mode terang hurufnya gelap, jadi cahaya di belakangnya justru memperjelas.
 - **Nama penutup:** dengan mouse, air yang menggambar namanya supaya ikut beriak. Teks aslinya tetap di tempat dalam keadaan bening, dan tampil lagi jika airnya hilang. Di layar sentuh dan di perangkat yang tidak sanggup menggambarnya dengan tajam, nama tetap teks biasa.
 - **Beban:** saat halaman diam, air digambar sekitar 30 sampai 40 kali per detik, dan saat di-scroll pada setiap frame. Garis cahayanya dihaluskan dengan sembilan sampel di program halaman, bukan dengan MSAA 4x, yang memakan 20 ms per gambar di Intel Iris Xe. Jika perangkat tidak sanggup, ketajamannya turun bertahap. Lajunya hanya dinilai selama halaman di-scroll, jadi sendatan sesaat saat ganti tema atau menyaring project tidak ikut dihitung.
-- **Tanpa air:** dengan `prefers-reduced-motion`, airnya satu gambar diam yang ikut ter-scroll. Tanpa WebGL 2, tanpa JavaScript, saat dicetak, atau dengan `forced-colors` dan `prefers-contrast: more`, halaman memakai latar polosnya. Kalau hanya airnya yang tidak bisa tampil, konstelasi partikel muncul di hero sekitar 2,5 detik setelah pembuka dimulai. Untuk mematikannya sama sekali, hapus `<Water />` dari `components/home.tsx`.
+- **Tanpa akselerasi grafis:** jika "Use graphics acceleration when available" (`chrome://settings/system`) dimatikan, Chrome tidak memberi kartu grafis ke situs, dan prosesor yang menggambar airnya. Karena itu gambarnya lebih kasar (sekitar 490×310 piksel, lalu diperbesar) dan lebih jarang: menggambar air memakan paling banyak seperenam waktu halaman. Airnya belum mengalir selama pembuka, baru mengalir sesudahnya, dan tenang lagi beberapa detik setelah scroll, gerakan kursor, atau klik terakhir. Saat tenang tidak ada bebannya. Di prosesor lambat arusnya ikut pelan, dan jika satu gambar memakan lebih dari 40 ms (16 ms dengan `prefers-reduced-motion`), halaman memakai latar polosnya. Angka-angkanya ada di `PROCESSOR` dalam `lib/water-engine.ts`.
+- **Tanpa air:** dengan `prefers-reduced-motion`, airnya satu gambar diam yang ikut ter-scroll. Tanpa WebGL 2, di prosesor yang terlalu lambat, tanpa JavaScript, saat dicetak, atau dengan `forced-colors` dan `prefers-contrast: more`, halaman memakai latar polosnya. Kalau hanya airnya yang tidak bisa tampil, konstelasi partikel muncul di hero sekitar 2,5 detik setelah pembuka dimulai. Untuk mematikannya sama sekali, hapus `<Water />` dari `components/home.tsx`.
 
 ## Scroll halus
 
@@ -229,7 +230,18 @@ Diperiksa di kedua tema pada build produksi dengan Chrome headless:
 - Scroll dari hero ke bawah di layar 144 Hz: median 7 ms per frame dengan maupun tanpa air, di Intel Iris Xe dan GeForce RTX 4050. Di Iris Xe, satu gambar air memakan 2 sampai 4 ms waktu GPU.
 - Perangkat lambat disimulasikan dengan jeda buatan: ketajaman turun bertahap jika kartu grafis yang tidak sanggup, dan kembali seperti semula jika penyebabnya bukan air. Ganti tema, filter, dan menyeret tepi jendela dengan CPU diperlambat 4x tidak menurunkannya.
 
-Belum diuji: Safari, Firefox, dan ponsel sungguhan.
+Belum diuji: Safari dan ponsel sungguhan.
+
+### Air tanpa akselerasi grafis (26 Desember 2026)
+
+Sebelumnya air menolak menyala tanpa kartu grafis, jadi Chrome yang akselerasi grafisnya dimatikan tetap menampilkan latar lama tanpa pesan apa pun. Diperiksa pada build produksi dengan Chrome 159 headless yang setelan akselerasinya dimatikan:
+
+- Air tampil di `/` dan `/en`, di kedua tema, di lebar 1440, 1000, dan 390 px, tanpa error di konsol. Kursor, scroll, ketukan, ganti tema lewat keyboard, dan ubah ukuran jendela membangunkannya.
+- Laju halaman di Core i9-13900H sama dengan sebelum ada air: median 33 ms per frame di hero dan 17 ms saat di-scroll. Prosesor bekerja lebih banyak selama air mengalir (sekitar 2,5 sampai 3 inti, sebelumnya 1,7 sampai 2) dan sama saat diam (6% dari satu inti).
+- Laptop lambat disimulasikan dengan empat inti hemat daya: sekitar 5 gambar air per detik. Mediannya tetap, tetapi 5% frame terlambat naik dari 33 menjadi 50 ms saat di-scroll dan dari 50 menjadi 67 ms di hero.
+- Kontras tiap baris teks dibandingkan dengan versi kartu grafis di 1440 px, di kedua tema: tidak ada baris yang turun di bawah AA karenanya.
+- Latar polos dan konstelasi kembali jika WebGL dimatikan sama sekali, jika satu gambar dibuat memakan 60 ms, dan saat konteks WebGL hilang. Reduced motion dan `prefers-contrast: more` juga diperiksa.
+- Dengan akselerasi menyala tidak ada yang berubah: median 7 ms per frame sebelum dan sesudahnya. Firefox 162 memakai kartu grafis walaupun akselerasinya dimatikan, dan airnya tampil tanpa error.
 
 ## Catatan migrasi
 

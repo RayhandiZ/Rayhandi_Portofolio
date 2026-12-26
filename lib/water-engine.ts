@@ -17,6 +17,9 @@ import {
    Its colours and strength are the --water-* tokens in app/globals.css. lib/water.ts loads this file; without
    WebGL 2 the page simply keeps its plain backgrounds.
 
+   A browser may have no graphics chip to offer, most often because graphics acceleration is switched off in its
+   settings. Then the processor draws the water, sparingly: see PROCESSOR below.
+
    With reduced motion the water is one still picture that scrolls with the page: no swell, no ripples. */
 
 export interface Water {
@@ -60,8 +63,14 @@ const PARALLAX = 0.35;
 const STEP = 1000 / 60;
 /** Canvas pixels per CSS pixel. A device that cannot keep up moves along the list. */
 const SHARPNESS = [1.5, 1, 0.75, 0.5];
-/** Room for a 2560 by 1440 screen; larger ones get fewer canvas pixels per CSS pixel. */
-const MAX_PIXELS = 3.7e6;
+/** The most canvas pixels and grid cells in one picture. The graphics chip has room for a 2560 by 1440 screen;
+    larger ones get fewer canvas pixels per CSS pixel. */
+const CHIP = { pixels: 3.7e6, cells: 36000 };
+/** The processor needs every core for a picture, and the page waits meanwhile. So its pictures are coarser, and from
+    one to the next it takes `pause` times as long as drawing one. `still` ms after the last scroll, move or click
+    the water comes to rest, which costs nothing. A processor that needs more than `limit` ms leaves the page without
+    water; with reduced motion every scrolled frame is drawn, so that has to be quicker. */
+const PROCESSOR = { pixels: 1.5e5, cells: 6000, pause: 6, still: 4000, limit: { moving: 40, reduced: 16 } };
 const MAX_LIGHT_PIXELS = 1e6;
 /** Room around the closing name for it to sway in. */
 const BLEED = 70;
@@ -80,24 +89,26 @@ interface Target {
 export function createWater(canvas: HTMLCanvasElement): Water | null {
   // CSS hides the canvas where a moving ground is unwelcome (forced colours, more contrast).
   if (!canvas.offsetWidth) return null;
-  const gl = canvas.getContext("webgl2", {
+  const options: WebGLContextAttributes = {
     alpha: false,
     antialias: false,
     depth: false,
     powerPreference: "low-power",
-    // Drawn by the processor instead of a graphics chip, this would slow the page down.
-    failIfMajorPerformanceCaveat: true,
-  });
+  };
+  // The first request is refused when only the processor could draw; the second one accepts that.
+  const chip = canvas.getContext("webgl2", { ...options, failIfMajorPerformanceCaveat: true });
+  const gl = chip ?? canvas.getContext("webgl2", options);
   // Off screen: the closing name is set on it, and it reads CSS colours.
   const paper = document.createElement("canvas").getContext("2d", { alpha: false });
   if (!gl || !paper) return null;
-  return fill(canvas, gl, paper);
+  return fill(canvas, gl, paper, !chip);
 }
 
 function fill(
   canvas: HTMLCanvasElement,
   gl: WebGL2RenderingContext,
   paper: CanvasRenderingContext2D,
+  onProcessor: boolean,
 ): Water {
   const controller = new AbortController();
   const { signal } = controller;
@@ -175,21 +186,24 @@ function fill(
   let columns = 0;
   let rows = 0;
   let level = 0;
+  const most = onProcessor ? PROCESSOR : CHIP;
   const scaleAt = (step: number) =>
-    Math.min(window.devicePixelRatio || 1, SHARPNESS[step], Math.sqrt(MAX_PIXELS / (width * height)));
+    Math.min(window.devicePixelRatio || 1, SHARPNESS[step], Math.sqrt(most.pixels / (width * height)));
   function resize() {
     if (!passes || !canvas.offsetWidth) return;
     width = canvas.offsetWidth;
     height = canvas.offsetHeight;
     const area = width * height;
     // Larger cells on very large screens keep the grid at about the same size.
-    cell = Math.max(8, Math.sqrt(area / 36000));
+    cell = Math.max(8, Math.sqrt(area / most.cells));
     columns = Math.ceil(width / cell) + MARGIN * 2 + 1;
     rows = Math.ceil(height / cell) + MARGIN * 2 + 1;
     const scale = scaleAt(level);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
-    const lightScale = Math.min(1, scale, Math.sqrt(MAX_LIGHT_PIXELS / area));
+    // The processor pays for the corners of the mesh, hardly for its pixels, so its light stays fine enough to keep
+    // the lines whole.
+    const lightScale = Math.min(1, onProcessor ? 1 : scale, Math.sqrt(MAX_LIGHT_PIXELS / area));
     releaseTargets();
     targets = {
       ripples: [target(columns, rows), target(columns, rows)],
@@ -245,10 +259,11 @@ function fill(
   let colours = readColours();
 
   /* The closing name. With a mouse and motion on, the water draws it in place of the page's own text, which stays
-     where it is but clear. Touch scrolling runs ahead of any canvas, so there the page keeps drawing it. */
+     where it is but clear. Touch scrolling runs ahead of any canvas, and the processor's pictures are too coarse
+     for letters, so there the page keeps drawing it. */
   const name = document.querySelector<HTMLElement>(".footer-name");
   const word = name?.querySelector<HTMLElement>("em");
-  const sinks = moving && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const sinks = moving && !onProcessor && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   let legible = false;
   let nameStale = true;
   let nameSize = { width: 0, height: 0 };
@@ -292,9 +307,10 @@ function fill(
   const pointer = { x: NaN, y: NaN, fromX: NaN, fromY: NaN };
   let stirredAt = 0;
   function drop(x: number, y: number) {
-    if (!moving || !running || x <= 0 || y <= 0 || x >= width || y >= height) return;
+    if (!moving || !passes || x <= 0 || y <= 0 || x >= width || y >= height) return;
     drops.push([x, y]);
     stirredAt = performance.now();
+    wake();
   }
 
   /* The swell: waves from 92 to 470 px long, each turned from the last by the golden angle, so together they
@@ -363,13 +379,18 @@ function fill(
     gl.uniform1f(at.uRelief, 19.5);
     gl.uniform4fv(at.uSwell, swell);
     gl.uniform1fv(at.uPhase, swellPhase);
-    // Red, green and blue bend by slightly different amounts, which gives the bright lines their fine
-    // coloured edges.
-    [0.94, 1, 1.06].forEach((bend, channel) => {
-      gl.colorMask(channel === 0, channel === 1, channel === 2, false);
+    const drawMesh = (bend: number) => {
       gl.uniform1f(at.uFocus, 0.92 * bend);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, columns * 2, rows - 1);
-    });
+    };
+    // Red, green and blue bend by slightly different amounts, which gives the bright lines their fine
+    // coloured edges. In the processor's coarser picture those would break up into coloured dashes.
+    if (onProcessor) drawMesh(1);
+    else
+      [0.94, 1, 1.06].forEach((bend, channel) => {
+        gl.colorMask(channel === 0, channel === 1, channel === 2, false);
+        drawMesh(bend);
+      });
     gl.colorMask(true, true, true, true);
     gl.disable(gl.BLEND);
   }
@@ -457,7 +478,8 @@ function fill(
   const paces: number[] = [];
   let before = 0;
   let sharper = 0;
-  let settled = false;
+  // On the processor the cost of each picture sets the pace instead.
+  let settled = onProcessor;
   function judge(delta: number) {
     if (settled || delta > 250) return;
     paces.push(delta);
@@ -481,25 +503,52 @@ function fill(
     }
   }
 
+  /* What a picture costs the processor, in ms. One slow picture says little, so the figure drops at once but climbs
+     by a tenth at a time. */
+  let cost = Infinity;
+  function weigh(start: number) {
+    // Reading a pixel back waits for the picture to be done.
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    cost = Math.min(performance.now() - start, cost * 1.1);
+  }
+
   let running = false;
+  let wokenAt = 0;
+  // Until then the page's opening needs the processor more: the water does not flow yet, and a new picture now and
+  // then keeps it calm behind the letters as they arrive.
+  let openingUntil = 0;
+  // How fast the swell runs: 1 as designed, 0 at rest. Only the processor lets it rest.
+  let flow = onProcessor ? 0 : 1;
   let last = 0;
   let drawnAt = 0;
   let drawnScroll = NaN;
   let owed = 0;
   function frame(now: number) {
     if (signal.aborted || !passes || !targets) return;
-    if (moving) requestAnimationFrame(frame);
-    else running = false;
     const scroll = window.scrollY;
     const delta = now - last;
     last = now;
+    const opening = now < openingUntil;
+    const resting = onProcessor && now - Math.max(wokenAt, openingUntil) > PROCESSOR.still;
+    if (onProcessor) {
+      // Where pictures come seldom, the swell runs slower too, so it moves in small steps instead of leaps.
+      const pace = opening || resting ? 0 : Math.min(1, 10 / cost);
+      flow += (pace - flow) * (1 - Math.exp(-delta / 700));
+    }
+    if (moving && !(resting && flow < 0.02)) requestAnimationFrame(frame);
+    else running = false;
     if (moving) {
       if (scroll !== drawnScroll) judge(delta);
       owed = Math.min(owed + delta, 50);
-      time += Math.min(delta, 50) / 1000;
+      time += (Math.min(delta, 50) / 1000) * flow;
       // Every frame while the page scrolls, 60 to 80 a second while ripples run, and half of that at rest: the
       // swell alone is slow enough, and it spares the battery of someone who is reading.
-      if (scroll === drawnScroll && now - drawnAt < (now - stirredAt < 3000 ? 10 : 24)) return;
+      if (
+        onProcessor
+          ? now - drawnAt < (opening ? 400 : cost * PROCESSOR.pause)
+          : scroll === drawnScroll && now - drawnAt < (now - stirredAt < 3000 ? 10 : 24)
+      )
+        return;
       // A long jump carries the old ripples off the screen at once.
       while (owed >= STEP || Math.abs(scroll - rippleScroll) * parallax > cell * 2) {
         owed = Math.max(0, owed - STEP);
@@ -507,20 +556,24 @@ function fill(
       }
     } else rippleScroll = scroll;
     draw(now, scroll);
+    canvas.classList.add("is-on");
   }
   function draw(now: number, scroll: number) {
     if (!passes || !targets) return;
+    const start = performance.now();
     const ease = moving && drawnAt ? 1 - Math.exp((drawnAt - now) / 180) : 1;
     drawnAt = now;
     drawnScroll = scroll;
     gatherLight(passes.light, targets, scroll);
     paint(passes.page, targets, scroll, ease);
-    canvas.classList.add("is-on");
+    if (onProcessor) weigh(start);
   }
   function wake() {
+    wokenAt = performance.now();
+    openingUntil = 0;
     if (running || signal.aborted || !passes) return;
     running = true;
-    last = performance.now();
+    last = wokenAt;
     pointer.fromX = pointer.x;
     pointer.fromY = pointer.y;
     requestAnimationFrame(frame);
@@ -553,7 +606,14 @@ function fill(
       const [ripple, light, page] = programs.map(pass);
       passes = { ripple, light, page };
       resize();
+      if (onProcessor) {
+        // Three pictures nobody sees yet show whether it is quick enough. The first also readies the programs.
+        for (let i = 0; i < 3; i += 1) draw(performance.now(), window.scrollY);
+        if (cost > PROCESSOR.limit[moving ? "moving" : "reduced"]) return stop();
+        canvas.classList.add("is-on");
+      }
       wake();
+      if (onProcessor) openingUntil = wokenAt + PROCESSOR.still;
     })();
   }
 
@@ -571,6 +631,7 @@ function fill(
         pointer.fromX = clientX;
         pointer.fromY = clientY;
       }
+      if (moving) wake();
     },
     { passive: true, signal },
   );
@@ -606,22 +667,20 @@ function fill(
   sizes.observe(canvas);
   // Content that grows or shrinks (the project filter) moves everything below it.
   sizes.observe(document.body);
-  name?.querySelectorAll<HTMLElement>("em, span").forEach((part) => sizes.observe(part));
+  if (sinks) name?.querySelectorAll<HTMLElement>("em, span").forEach((part) => sizes.observe(part));
 
+  function stop() {
+    controller.abort();
+    unwatchTheme();
+    sizes.disconnect();
+    canvas.classList.remove("is-on");
+    name?.classList.remove("is-sunk");
+    releaseTargets();
+    gl.deleteTexture(nameTexture);
+    if (passes) Object.values(passes).forEach(({ program }) => gl.deleteProgram(program));
+    passes = null;
+  }
   build();
 
-  return {
-    drop,
-    stop() {
-      controller.abort();
-      unwatchTheme();
-      sizes.disconnect();
-      canvas.classList.remove("is-on");
-      name?.classList.remove("is-sunk");
-      releaseTargets();
-      gl.deleteTexture(nameTexture);
-      if (passes) Object.values(passes).forEach(({ program }) => gl.deleteProgram(program));
-      passes = null;
-    },
-  };
+  return { drop, stop };
 }
